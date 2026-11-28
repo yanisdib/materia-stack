@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="icon.png" alt="materia-stack icon" width="200">
+</p>
+
 # materia-stack
 
 Agent skillset for different domains.
