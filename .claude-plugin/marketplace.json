@@ -1,0 +1,16 @@
+{
+  "name": "materia-stack",
+  "owner": {
+    "name": "Yanis Dib"
+  },
+  "metadata": {
+    "description": "Agent skillset for different domains."
+  },
+  "plugins": [
+    {
+      "name": "materia-stack",
+      "source": "./",
+      "description": "Agent skillset for different domains."
+    }
+  ]
+}
