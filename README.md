@@ -11,13 +11,13 @@ Agent skillset for different domains.
 With the `skills` CLI, for any supported agent:
 
 ```sh
-npx skills add yanisdib/materia
+npx skills add yanisdib/materia-stack
 ```
 
 As a Claude Code plugin:
 
 ```
-/plugin marketplace add yanisdib/materia
+/plugin marketplace add yanisdib/materia-stack
 /plugin install materia-stack@materia-stack
 ```
 

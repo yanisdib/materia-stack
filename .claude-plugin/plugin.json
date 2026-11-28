@@ -5,7 +5,7 @@
   "author": {
     "name": "Yanis Dib"
   },
-  "repository": "https://github.com/yanisdib/materia",
+  "repository": "https://github.com/yanisdib/materia-stack",
   "license": "MIT",
   "keywords": ["skills", "agents", "exploration"],
   "skills": "./.agents/skills/"
