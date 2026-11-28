@@ -5,6 +5,7 @@ Agent skillset for different domains.
 ## Skills
 
 - **exploration**: interviews you in numbered question rounds until every decision about an idea, design, or plan is resolved, then recaps the result.
+- **commit**: proposes commits in the repo's message style, recommends atomic commits for large or mixed changes, and commits only after you approve or revise each proposal.
 
 ## Install
 
