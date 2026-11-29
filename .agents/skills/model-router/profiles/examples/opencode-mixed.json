@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "opencode-mixed",
+  "lead_harness": "opencode",
+  "billing_order": [
+    "allowance",
+    "credits",
+    "metered"
+  ],
+  "backends": [
+    {
+      "id": "opencode-chatgpt",
+      "harness": "opencode",
+      "billing": "allowance",
+      "models": {
+        "gpt-6-luna": "openai/gpt-6-luna",
+        "gpt-6.2-sol": "openai/gpt-6.2-sol",
+        "gpt-6.2-astra": "openai/gpt-6.2-astra"
+      }
+    },
+    {
+      "id": "opencode-openrouter",
+      "harness": "opencode",
+      "billing": "metered",
+      "models": {
+        "haiku-5.5": "openrouter/anthropic/claude-haiku-5.5",
+        "sonnet-5.5": "openrouter/anthropic/claude-sonnet-5.5",
+        "opus-5.5": "openrouter/anthropic/claude-opus-5.5"
+      }
+    }
+  ],
+  "runtime_ids_verified": false
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "name": "antigravity-openrouter",
+  "lead_harness": "antigravity",
+  "billing_order": [
+    "allowance",
+    "credits",
+    "metered"
+  ],
+  "backends": [
+    {
+      "id": "antigravity",
+      "harness": "antigravity",
+      "billing": "allowance",
+      "models": {
+        "gemini-3.8-flash": "flash",
+        "gemini-4-hydrogen": "pro",
+        "gemini-4-argon": "pro"
+      }
+    },
+    {
+      "id": "openrouter",
+      "harness": "dispatch",
+      "billing": "metered",
+      "models": {
+        "gpt-6-luna": "openai/gpt-6-luna",
+        "gpt-6.2-sol": "openai/gpt-6.2-sol",
+        "gpt-6.2-astra": "openai/gpt-6.2-astra",
+        "deepseek-v4.1-flash": "deepseek/deepseek-v4.1-flash"
+      }
+    }
+  ],
+  "runtime_ids_verified": false
+}

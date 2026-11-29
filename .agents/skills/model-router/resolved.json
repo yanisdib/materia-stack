@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "profile": "claude-pro-openrouter",
+  "routes": {
+    "scout": {
+      "class": "fast",
+      "primary": {
+        "model": "haiku-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "haiku",
+        "effort": "low",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "family": "deepseek",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "deepseek/deepseek-v4.1-flash",
+          "effort": "none",
+          "mode": "patch-return"
+        }
+      ],
+      "warnings": []
+    },
+    "web-extractor": {
+      "class": "fast",
+      "primary": {
+        "model": "haiku-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "haiku",
+        "effort": "low",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6-luna",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6-luna",
+          "effort": "low",
+          "mode": "native"
+        }
+      ],
+      "warnings": [
+        "Web access on openrouter (dispatch) is unverified for route web-extractor: the harness must supply search results or fetched pages."
+      ]
+    },
+    "web-researcher": {
+      "class": "fast",
+      "primary": {
+        "model": "haiku-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "haiku",
+        "effort": "medium",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6-luna",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6-luna",
+          "effort": "medium",
+          "mode": "native"
+        }
+      ],
+      "warnings": [
+        "Web access on openrouter (dispatch) is unverified for route web-researcher: the harness must supply search results or fetched pages."
+      ]
+    },
+    "web-analyst": {
+      "class": "mid",
+      "primary": {
+        "model": "sonnet-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "sonnet",
+        "effort": "medium",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-sol",
+          "effort": "medium",
+          "mode": "native"
+        }
+      ],
+      "warnings": [
+        "Web access on openrouter (dispatch) is unverified for route web-analyst: the harness must supply search results or fetched pages."
+      ]
+    },
+    "implementer": {
+      "class": "mid",
+      "primary": {
+        "model": "sonnet-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "sonnet",
+        "effort": "medium",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-sol",
+          "effort": "medium",
+          "mode": "patch-return"
+        }
+      ],
+      "warnings": []
+    },
+    "reviewer": {
+      "class": "mid",
+      "primary": {
+        "model": "sonnet-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "sonnet",
+        "effort": "high",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-sol",
+          "effort": "high",
+          "mode": "native"
+        }
+      ],
+      "warnings": []
+    },
+    "architect": {
+      "class": "flagship",
+      "primary": {
+        "model": "opus-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "opus",
+        "effort": "high",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-astra",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-astra",
+          "effort": "high",
+          "mode": "native"
+        },
+        {
+          "model": "gemini-4-argon",
+          "family": "google",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "google/gemini-4-argon",
+          "effort": "high",
+          "mode": "native"
+        }
+      ],
+      "warnings": []
+    },
+    "red-team": {
+      "class": "flagship",
+      "primary": {
+        "model": "gpt-6.2-astra",
+        "family": "openai",
+        "backend": "openrouter",
+        "harness": "dispatch",
+        "runtime_id": "openai/gpt-6.2-astra",
+        "effort": "high",
+        "mode": "text"
+      },
+      "fallbacks": [
+        {
+          "model": "gemini-4-argon",
+          "family": "google",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "google/gemini-4-argon",
+          "effort": "high",
+          "mode": "text"
+        }
+      ],
+      "by_author_family": {
+        "anthropic": {
+          "primary": {
+            "model": "gpt-6.2-astra",
+            "family": "openai",
+            "backend": "openrouter",
+            "harness": "dispatch",
+            "runtime_id": "openai/gpt-6.2-astra",
+            "effort": "high",
+            "mode": "text"
+          },
+          "fallbacks": [
+            {
+              "model": "gemini-4-argon",
+              "family": "google",
+              "backend": "openrouter",
+              "harness": "dispatch",
+              "runtime_id": "google/gemini-4-argon",
+              "effort": "high",
+              "mode": "text"
+            }
+          ]
+        },
+        "deepseek": {
+          "primary": {
+            "model": "gpt-6.2-astra",
+            "family": "openai",
+            "backend": "openrouter",
+            "harness": "dispatch",
+            "runtime_id": "openai/gpt-6.2-astra",
+            "effort": "high",
+            "mode": "text"
+          },
+          "fallbacks": [
+            {
+              "model": "gemini-4-argon",
+              "family": "google",
+              "backend": "openrouter",
+              "harness": "dispatch",
+              "runtime_id": "google/gemini-4-argon",
+              "effort": "high",
+              "mode": "text"
+            },
+            {
+              "model": "opus-5.5",
+              "family": "anthropic",
+              "backend": "claude-pro",
+              "harness": "claude-code",
+              "runtime_id": "opus",
+              "effort": "high",
+              "mode": "text"
+            }
+          ]
+        },
+        "openai": {
+          "primary": {
+            "model": "gemini-4-argon",
+            "family": "google",
+            "backend": "openrouter",
+            "harness": "dispatch",
+            "runtime_id": "google/gemini-4-argon",
+            "effort": "high",
+            "mode": "text"
+          },
+          "fallbacks": [
+            {
+              "model": "opus-5.5",
+              "family": "anthropic",
+              "backend": "claude-pro",
+              "harness": "claude-code",
+              "runtime_id": "opus",
+              "effort": "high",
+              "mode": "text"
+            }
+          ]
+        },
+        "google": {
+          "primary": {
+            "model": "gpt-6.2-astra",
+            "family": "openai",
+            "backend": "openrouter",
+            "harness": "dispatch",
+            "runtime_id": "openai/gpt-6.2-astra",
+            "effort": "high",
+            "mode": "text"
+          },
+          "fallbacks": [
+            {
+              "model": "opus-5.5",
+              "family": "anthropic",
+              "backend": "claude-pro",
+              "harness": "claude-code",
+              "runtime_id": "opus",
+              "effort": "high",
+              "mode": "text"
+            }
+          ]
+        }
+      },
+      "warnings": []
+    }
+  },
+  "escalation": [
+    {
+      "step": 1,
+      "class": "mid",
+      "effort": "medium",
+      "note": "high if complex",
+      "primary": {
+        "model": "sonnet-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "sonnet",
+        "effort": "medium",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-sol",
+          "effort": "medium",
+          "mode": "patch-return"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "class": "mid",
+      "effort": "high",
+      "note": "one retry with fresh brief",
+      "primary": {
+        "model": "sonnet-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "sonnet",
+        "effort": "high",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-sol",
+          "effort": "high",
+          "mode": "patch-return"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "class": "flagship",
+      "effort": "high",
+      "primary": {
+        "model": "opus-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "opus",
+        "effort": "high",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-astra",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-astra",
+          "effort": "high",
+          "mode": "patch-return"
+        },
+        {
+          "model": "gemini-4-argon",
+          "family": "google",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "google/gemini-4-argon",
+          "effort": "high",
+          "mode": "patch-return"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "class": "flagship",
+      "effort": "xhigh",
+      "primary": {
+        "model": "opus-5.5",
+        "family": "anthropic",
+        "backend": "claude-pro",
+        "harness": "claude-code",
+        "runtime_id": "opus",
+        "effort": "xhigh",
+        "mode": "native"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-astra",
+          "family": "openai",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "openai/gpt-6.2-astra",
+          "effort": "xhigh",
+          "mode": "patch-return"
+        },
+        {
+          "model": "gemini-4-argon",
+          "family": "google",
+          "backend": "openrouter",
+          "harness": "dispatch",
+          "runtime_id": "google/gemini-4-argon",
+          "effort": "high",
+          "mode": "patch-return"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "action": "stop_and_report"
+    }
+  ],
+  "errors": []
+}

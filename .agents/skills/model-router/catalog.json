@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "verified": "2026-11-29",
+  "effort_order": [
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "models": {
+    "haiku-5.5": {
+      "family": "anthropic",
+      "class": "fast",
+      "usd_per_m": {
+        "in": 0.1,
+        "out": 0.5
+      },
+      "context": 1000000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low",
+        "none"
+      ],
+      "mandatory_reasoning": false,
+      "default_effort": "medium",
+      "openrouter_slug": "anthropic/claude-haiku-5.5"
+    },
+    "sonnet-5.5": {
+      "family": "anthropic",
+      "class": "mid",
+      "usd_per_m": {
+        "in": 2,
+        "out": 10
+      },
+      "context": 1000000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "high",
+      "openrouter_slug": "anthropic/claude-sonnet-5.5",
+      "caps": {
+        "write_effort_cap": "high"
+      },
+      "notes": "user-reported: max cuts pass rate about 5% via out-of-scope edits"
+    },
+    "opus-5.5": {
+      "family": "anthropic",
+      "class": "flagship",
+      "usd_per_m": {
+        "in": 4,
+        "out": 20
+      },
+      "context": 1000000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "high",
+      "openrouter_slug": "anthropic/claude-opus-5.5"
+    },
+    "deepseek-v4.1-flash": {
+      "family": "deepseek",
+      "class": "fast",
+      "usd_per_m": {
+        "in": 0.051,
+        "out": 0.567
+      },
+      "context": 1048576,
+      "supported_efforts": [
+        "max",
+        "high",
+        "low",
+        "none"
+      ],
+      "mandatory_reasoning": false,
+      "default_effort": "high",
+      "openrouter_slug": "deepseek/deepseek-v4.1-flash",
+      "notes": "Costs about the same as Haiku 5.5, so its benefit is saving Pro allowance, not dollars. The unsuffixed slug is pinned; a newer -1017 snapshot exists at about 3x the input price. Always send effort none explicitly, because it defaults to high."
+    },
+    "gpt-6-luna": {
+      "family": "openai",
+      "class": "fast",
+      "usd_per_m": {
+        "in": 0.1,
+        "out": 0.5
+      },
+      "context": 1050000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low",
+        "none"
+      ],
+      "mandatory_reasoning": false,
+      "default_effort": "medium",
+      "openrouter_slug": "openai/gpt-6-luna"
+    },
+    "gpt-6.2-sol": {
+      "family": "openai",
+      "class": "mid",
+      "usd_per_m": {
+        "in": 2,
+        "out": 10
+      },
+      "context": 1050000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium",
+      "openrouter_slug": "openai/gpt-6.2-sol"
+    },
+    "gpt-6.2-astra": {
+      "family": "openai",
+      "class": "flagship",
+      "usd_per_m": {
+        "in": 8,
+        "out": 40
+      },
+      "context": 1050000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium",
+      "openrouter_slug": "openai/gpt-6.2-astra"
+    },
+    "gemini-4-argon": {
+      "family": "google",
+      "class": "flagship",
+      "usd_per_m": {
+        "in": 2,
+        "out": 10
+      },
+      "context": 1048576,
+      "supported_efforts": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium",
+      "openrouter_slug": "google/gemini-4-argon",
+      "notes": "Tops out at high: clamp xhigh or max to high."
+    },
+    "gemini-3.8-flash": {
+      "family": "google",
+      "class": "fast",
+      "usd_per_m": {
+        "in": 0.83,
+        "out": 4.13
+      },
+      "context": 1048576,
+      "supported_efforts": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium",
+      "openrouter_slug": "google/gemini-3.8-flash"
+    },
+    "gemini-4-hydrogen": {
+      "family": "google",
+      "class": "mid",
+      "usd_per_m": {
+        "in": 1.5,
+        "out": 7.5
+      },
+      "context": 1048576,
+      "supported_efforts": [
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium",
+      "openrouter_slug": "google/gemini-4-hydrogen"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "chatgpt-codex",
+  "lead_harness": "codex",
+  "billing_order": [
+    "allowance",
+    "credits",
+    "metered"
+  ],
+  "backends": [
+    {
+      "id": "chatgpt-codex",
+      "harness": "codex",
+      "billing": "allowance",
+      "models": {
+        "gpt-6-luna": "gpt-6-luna",
+        "gpt-6.2-sol": "gpt-6.2-sol",
+        "gpt-6.2-astra": "gpt-6.2-astra"
+      }
+    },
+    {
+      "id": "openrouter",
+      "harness": "dispatch",
+      "billing": "metered",
+      "models": {
+        "haiku-5.5": "anthropic/claude-haiku-5.5",
+        "sonnet-5.5": "anthropic/claude-sonnet-5.5",
+        "opus-5.5": "anthropic/claude-opus-5.5"
+      }
+    }
+  ],
+  "runtime_ids_verified": false
+}

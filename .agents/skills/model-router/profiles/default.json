@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "name": "claude-pro-openrouter",
+  "lead_harness": "claude-code",
+  "billing_order": [
+    "allowance",
+    "credits",
+    "metered"
+  ],
+  "backends": [
+    {
+      "id": "claude-pro",
+      "harness": "claude-code",
+      "billing": "allowance",
+      "models": {
+        "haiku-5.5": "haiku",
+        "sonnet-5.5": "sonnet",
+        "opus-5.5": "opus"
+      }
+    },
+    {
+      "id": "openrouter",
+      "harness": "dispatch",
+      "billing": "metered",
+      "models": {
+        "deepseek-v4.1-flash": "deepseek/deepseek-v4.1-flash",
+        "gpt-6-luna": "openai/gpt-6-luna",
+        "gpt-6.2-sol": "openai/gpt-6.2-sol",
+        "gpt-6.2-astra": "openai/gpt-6.2-astra",
+        "gemini-4-argon": "google/gemini-4-argon"
+      }
+    }
+  ],
+  "pins": {
+    "scout": {
+      "primary": {
+        "model": "haiku-5.5",
+        "effort": "low"
+      },
+      "fallbacks": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "effort": "none"
+        }
+      ]
+    },
+    "web-extractor": {
+      "primary": {
+        "model": "haiku-5.5",
+        "effort": "low"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low"
+        }
+      ]
+    },
+    "web-researcher": {
+      "primary": {
+        "model": "haiku-5.5",
+        "effort": "medium"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "medium"
+        }
+      ]
+    },
+    "architect": {
+      "primary": {
+        "model": "opus-5.5",
+        "effort": "high"
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high"
+        },
+        {
+          "model": "gemini-4-argon",
+          "effort": "high"
+        }
+      ]
+    },
+    "red-team": {
+      "primary": {
+        "model": "gpt-6.2-astra",
+        "effort": "high"
+      },
+      "fallbacks": [
+        {
+          "model": "gemini-4-argon",
+          "effort": "high"
+        }
+      ]
+    }
+  },
+  "runtime_ids_verified": true
+}

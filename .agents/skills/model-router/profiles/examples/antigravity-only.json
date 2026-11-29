@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "antigravity-only",
+  "lead_harness": "antigravity",
+  "billing_order": [
+    "allowance",
+    "credits",
+    "metered"
+  ],
+  "backends": [
+    {
+      "id": "antigravity",
+      "harness": "antigravity",
+      "billing": "allowance",
+      "models": {
+        "gemini-3.8-flash": "flash",
+        "gemini-4-hydrogen": "pro",
+        "gemini-4-argon": "pro"
+      }
+    }
+  ],
+  "runtime_ids_verified": false
+}
