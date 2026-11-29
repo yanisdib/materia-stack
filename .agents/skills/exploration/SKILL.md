@@ -11,7 +11,7 @@ Chart the idea as a **decision map**. The user's original request is the origin.
 
 A decision is **resolved** once the user explicitly chooses. The **ready set** is every open decision whose dependencies are all resolved. You can ask these now without guessing at answers you haven't heard. A decision that depends on another open one belongs to a later round.
 
-Keep the map in a Markdown file in a `docs` folder at the repository root, so it outlasts the session. If you're not in the repository the idea belongs to, say so before creating the file. Keep it current:
+Keep the map in a Markdown file in a `docs` folder at the repository root, so it persists after the session ends. If you're not in the repository the idea belongs to, say so before creating the file. Keep it current:
 
 - Start the file with a status header: the current round, its open questions, and what waits on what. A session that loses its context must be able to resume from the file alone.
 - Update each node the moment it is resolved, with the choice and any detail the user added.
@@ -77,11 +77,11 @@ Looking up facts falls to you, never to the user. Ask the user only for the deci
 
 - **Start early.** Before the first round, name the areas the idea needs facts on, such as the market, the evidence, regulation, or the platform. Send a researcher on each, in parallel.
 - **Cite precisely.** Cite each fact as author, year and outlet, or as a URL with its date. Mark what you could not confirm as unverified.
-- **Prefer primary sources:** papers, official docs, statutes. Say when evidence is thin, mixed, or vendor-reported.
+- **Prefer primary sources.** Use papers, official docs, and statutes. Say when evidence is thin, mixed, or vendor-reported.
 - **Check your own claims.** Have a separate researcher check the claims your recommendations rely on. When one proves wrong, tell the user what changed.
 - **Keep private details out.** Search with generic terms. Never put the user's name, project, or people in a search or fetch.
 
-Never stall the session on research. Questions that depend on pending findings wait, and you ask every other ready question now. Integrate findings as they arrive:
+Don't pause the session to wait for research. Questions that depend on pending findings wait, and you ask every other ready question now. When findings arrive:
 
 - A finding can make a question ready. Add it to the open round as "ROUND <n> (added)", continuing its numbering.
 - A finding can revise a recommendation that is still open. Flag the revision before the user resolves the question.
@@ -119,5 +119,5 @@ Write the recap at the top of the decision map file too. If the user disputes a 
 
 Once the user accepts the recap, offer the next steps. Start none without their go-ahead.
 
-1. **Research (optional).** Offer to research the whole decision map in depth, using a research skill if one is available, and to document the findings in the `docs` folder. A researched map gives the plan richer context and makes it better.
+1. **Research (optional).** Offer to research the whole decision map in depth with a research skill, if one is available, and to write the findings in the `docs` folder. The plan can then use those sourced facts.
 2. **Planning.** Offer to turn the recap into epics and issues, using the user's own planning skill or an existing one they choose. If the exploration was used on its own, the decision map in `docs` is the document they can plan from.
