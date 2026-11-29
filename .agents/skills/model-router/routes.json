@@ -1,0 +1,524 @@
+{
+  "version": 1,
+  "verified": "2026-11-29",
+  "rules": {
+    "prefer_native": "Use backend pro first. Use openrouter only as a fallback, or as primary where the route sets independence.",
+    "fallback": "Every route has at least one fallback whose family differs from the primary's and whose class equals the primary's.",
+    "effort_order": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  "sensitive_paths": [
+    "**/auth/**",
+    "**/*auth*",
+    "**/crypto/**",
+    "**/*secret*",
+    "**/.env*",
+    "**/permissions/**",
+    ".github/workflows/**",
+    "**/migrations/**"
+  ],
+  "models": {
+    "haiku-5.5": {
+      "backend": "pro",
+      "family": "anthropic",
+      "class": "fast",
+      "slug": "anthropic/claude-haiku-5.5",
+      "usd_per_m": {
+        "in": 0.1,
+        "out": 0.5
+      },
+      "context": 1000000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low",
+        "none"
+      ],
+      "mandatory_reasoning": false,
+      "alias": "haiku"
+    },
+    "sonnet-5.5": {
+      "backend": "pro",
+      "family": "anthropic",
+      "class": "mid",
+      "slug": "anthropic/claude-sonnet-5.5",
+      "usd_per_m": {
+        "in": 2,
+        "out": 10
+      },
+      "context": 1000000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "alias": "sonnet"
+    },
+    "opus-5.5": {
+      "backend": "pro",
+      "family": "anthropic",
+      "class": "flagship",
+      "slug": "anthropic/claude-opus-5.5",
+      "usd_per_m": {
+        "in": 4,
+        "out": 20
+      },
+      "context": 1000000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "alias": "opus"
+    },
+    "deepseek-v4.1-flash": {
+      "backend": "openrouter",
+      "family": "deepseek",
+      "class": "fast",
+      "slug": "deepseek/deepseek-v4.1-flash",
+      "usd_per_m": {
+        "in": 0.051,
+        "out": 0.567
+      },
+      "context": 1048576,
+      "supported_efforts": [
+        "max",
+        "high",
+        "low",
+        "none"
+      ],
+      "mandatory_reasoning": false,
+      "default_effort": "high"
+    },
+    "gpt-6-luna": {
+      "backend": "openrouter",
+      "family": "openai",
+      "class": "fast",
+      "slug": "openai/gpt-6-luna",
+      "usd_per_m": {
+        "in": 0.1,
+        "out": 0.5
+      },
+      "context": 1050000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low",
+        "none"
+      ],
+      "mandatory_reasoning": false,
+      "default_effort": "medium"
+    },
+    "gpt-6.2-sol": {
+      "backend": "openrouter",
+      "family": "openai",
+      "class": "mid",
+      "slug": "openai/gpt-6.2-sol",
+      "usd_per_m": {
+        "in": 2,
+        "out": 10
+      },
+      "context": 1050000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium"
+    },
+    "gpt-6.2-astra": {
+      "backend": "openrouter",
+      "family": "openai",
+      "class": "flagship",
+      "slug": "openai/gpt-6.2-astra",
+      "usd_per_m": {
+        "in": 8,
+        "out": 40
+      },
+      "context": 1050000,
+      "supported_efforts": [
+        "max",
+        "xhigh",
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium"
+    },
+    "gemini-4-argon": {
+      "backend": "openrouter",
+      "family": "google",
+      "class": "flagship",
+      "slug": "google/gemini-4-argon",
+      "usd_per_m": {
+        "in": 2,
+        "out": 10
+      },
+      "context": 1048576,
+      "supported_efforts": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "mandatory_reasoning": true,
+      "default_effort": "medium"
+    }
+  },
+  "routes": {
+    "scout": {
+      "purpose": "Map repos, digest logs, scaffold tests, make small localized edits, prepare context packs.",
+      "agent": "scout",
+      "access": "tools",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write"
+      ],
+      "max_turns": 15,
+      "omit_claude_md": true,
+      "primary": {
+        "model": "haiku-5.5",
+        "effort": "low",
+        "allowed_efforts": [
+          "low",
+          "medium"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "effort": "none",
+          "allowed_efforts": [
+            "none"
+          ],
+          "when": "Haiku unavailable (allowance exhausted, rate-limited, overloaded), never because the task is large"
+        }
+      ],
+      "never": [
+        "cross-service architectural decisions",
+        "security-relevant edits without a passing verify command",
+        "edits outside the brief's file allowlist",
+        "edits under sensitive_paths"
+      ],
+      "edit_limits": {
+        "max_files": 3,
+        "max_changed_lines": 150
+      },
+      "output_cap_tokens": 1000
+    },
+    "web-extractor": {
+      "purpose": "Extract named facts from explicit URLs.",
+      "agent": "web-extractor",
+      "access": "tools",
+      "tools": [
+        "WebFetch"
+      ],
+      "max_turns": 6,
+      "omit_claude_md": true,
+      "primary": {
+        "model": "haiku-5.5",
+        "effort": "low",
+        "allowed_efforts": [
+          "low",
+          "medium"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "low",
+          "allowed_efforts": [
+            "low",
+            "medium"
+          ]
+        }
+      ],
+      "never": [],
+      "output_cap_tokens": 1000
+    },
+    "web-researcher": {
+      "purpose": "Search the web for authoritative sources and extract listed facts.",
+      "agent": "web-researcher",
+      "access": "tools",
+      "tools": [
+        "WebSearch",
+        "WebFetch"
+      ],
+      "max_turns": 12,
+      "omit_claude_md": true,
+      "primary": {
+        "model": "haiku-5.5",
+        "effort": "medium",
+        "allowed_efforts": [
+          "medium",
+          "high"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "allowed_efforts": [
+            "medium",
+            "high"
+          ]
+        }
+      ],
+      "never": [],
+      "output_cap_tokens": 2000,
+      "notes": "Open-ended web search on the OpenRouter fallback needs the harness to supply search results or fetched pages (unverified); with explicit URLs the harness fetches text or markdown and passes it in."
+    },
+    "web-analyst": {
+      "purpose": "Compare sources, resolve conflicts and judge subtle topics.",
+      "agent": "web-analyst",
+      "access": "tools",
+      "tools": [
+        "WebSearch",
+        "WebFetch"
+      ],
+      "max_turns": 20,
+      "omit_claude_md": true,
+      "primary": {
+        "model": "sonnet-5.5",
+        "effort": "medium",
+        "allowed_efforts": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "effort": "medium",
+          "allowed_efforts": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      ],
+      "never": [],
+      "output_cap_tokens": 2000
+    },
+    "implementer": {
+      "purpose": "Write code from a clear spec within a file allowlist.",
+      "agent": "implementer",
+      "access": "tools",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "Bash"
+      ],
+      "max_turns": 40,
+      "omit_claude_md": false,
+      "primary": {
+        "model": "sonnet-5.5",
+        "effort": "medium",
+        "allowed_efforts": [
+          "medium",
+          "high"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "effort": "medium",
+          "allowed_efforts": [
+            "medium",
+            "high"
+          ],
+          "when": "patch-return, the harness applies the patch because the model cannot edit"
+        }
+      ],
+      "never": [
+        "low effort",
+        "effort above high on Sonnet",
+        "edits outside the allowlist",
+        "commit or push"
+      ]
+    },
+    "reviewer": {
+      "purpose": "First-pass review of a diff against the spec.",
+      "agent": "reviewer",
+      "access": "tools",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "max_turns": 8,
+      "omit_claude_md": false,
+      "primary": {
+        "model": "sonnet-5.5",
+        "effort": "high",
+        "allowed_efforts": [
+          "high",
+          "xhigh"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "allowed_efforts": [
+            "high",
+            "xhigh"
+          ]
+        }
+      ],
+      "never": [
+        "edit files",
+        "commit",
+        "run commands"
+      ],
+      "output_cap_tokens": 1500
+    },
+    "architect": {
+      "purpose": "Architecture decisions, boundaries, PR merge quality.",
+      "agent": "architect",
+      "access": "tools",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "max_turns": 20,
+      "omit_claude_md": false,
+      "primary": {
+        "model": "opus-5.5",
+        "effort": "high",
+        "allowed_efforts": [
+          "high",
+          "xhigh"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "allowed_efforts": [
+            "high",
+            "xhigh"
+          ]
+        },
+        {
+          "model": "gemini-4-argon",
+          "effort": "high",
+          "allowed_efforts": [
+            "high"
+          ]
+        }
+      ],
+      "never": [
+        "write code beyond short interface sketches",
+        "effort max"
+      ],
+      "output_cap_tokens": 2000
+    },
+    "red-team": {
+      "purpose": "Hostile review for logic flaws, races and security holes.",
+      "agent": null,
+      "access": "none",
+      "tools": [],
+      "max_turns": null,
+      "omit_claude_md": false,
+      "primary": {
+        "model": "gpt-6.2-astra",
+        "effort": "high",
+        "allowed_efforts": [
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      "fallbacks": [
+        {
+          "model": "gemini-4-argon",
+          "effort": "high",
+          "allowed_efforts": [
+            "high"
+          ],
+          "when": "Astra unavailable, or the change was authored by the OpenAI family"
+        }
+      ],
+      "never": [
+        "write code",
+        "edit files",
+        "use tools",
+        "autocommit",
+        "use a model of the author's family"
+      ],
+      "independence": "author_family_differs",
+      "output_schema": "references/red-team-findings.schema.json"
+    }
+  },
+  "escalation": {
+    "route": "implementer",
+    "triggers": [
+      "same_bug_fails_twice",
+      "edits_unrelated_files",
+      "cross_service_ambiguity"
+    ],
+    "ladder": [
+      {
+        "step": 1,
+        "model": "sonnet-5.5",
+        "effort": "medium",
+        "note": "start; use high for complex tasks"
+      },
+      {
+        "step": 2,
+        "model": "sonnet-5.5",
+        "effort": "high",
+        "note": "retry once with a fresh brief: diff so far, failing output, related interfaces"
+      },
+      {
+        "step": 3,
+        "model": "opus-5.5",
+        "effort": "high"
+      },
+      {
+        "step": 4,
+        "model": "opus-5.5",
+        "effort": "xhigh"
+      },
+      {
+        "step": 5,
+        "action": "stop_and_report"
+      }
+    ],
+    "fallbacks_from": "architect",
+    "skip_opus_when": "routine CRUD or UI ticket with clear acceptance criteria, one module, no interface or schema change, no sensitive path",
+    "start_at_opus_when": [
+      "upfront multi-service architecture",
+      "ambiguous spec",
+      "PR merge quality or boundary adherence"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "red-team findings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviewed", "findings"],
+  "properties": {
+    "reviewed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "not_reviewed"],
+      "properties": {
+        "scope": { "type": "string", "description": "What was reviewed: diff, interfaces, tests." },
+        "not_reviewed": { "type": "string", "description": "What the model could not check." }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Ordered by rank, most severe first. Empty if nothing credible was found.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "severity", "category", "file", "lines", "claim", "exploit", "evidence", "confidence"],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1 },
+          "severity": { "enum": ["critical", "high", "medium", "low"] },
+          "category": { "enum": ["logic", "race", "security", "data-integrity", "boundary", "other"] },
+          "file": { "type": "string" },
+          "lines": { "type": "string", "description": "A line or range, for example 42 or 42-57." },
+          "claim": { "type": "string", "maxLength": 400 },
+          "exploit": { "type": "string", "description": "Concrete input, interleaving or call sequence that triggers it." },
+          "evidence": { "type": "string", "maxLength": 400, "description": "Quote from the supplied diff or code." },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "fix_direction": { "type": "string", "description": "Direction only, no patch." }
+        }
+      }
+    }
+  }
+}
