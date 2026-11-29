@@ -64,7 +64,7 @@ Message:
 
 ## Question sheet
 
-Collect every validation through a question sheet. A question sheet is your tool that asks the user a multiple-choice question and returns their pick, such as `AskUserQuestion` in Claude Code. Write the proposal in your response, then open the sheet. Put only the question in the sheet, such as "Approve commit 1/2?".
+Collect every validation through a question sheet. A question sheet is your tool that asks the user a multiple-choice question and returns their pick, such as `AskUserQuestion` in Claude Code. Always show the full proposal in chat before you open the sheet, with the complete commit message and body. The sheet takes only the user's validation or revision. Its question is short, such as "Approve commit 1/2?". Keep the message and the file list out of the question and the options. If the user says they did not see the message, write it again in chat and ask in plain text.
 
 - For a split proposal, offer "Split (Recommended)" and "Single commit", or put "(Recommended)" on whichever you recommend.
 - For a commit proposal, offer "Approve" and "Cancel".
