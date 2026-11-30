@@ -1,0 +1,47 @@
+{
+  "skill_name": "evidence",
+  "evals": [
+    {
+      "id": 1,
+      "query": "Research whether intermittent fasting leads to more long-term weight loss than daily calorie restriction. I want the real evidence, not blog opinions.",
+      "files": [],
+      "expected_behavior": [
+        "Creates the docs folder when it is missing and writes docs/research.md.",
+        "Splits the topic into sub-questions such as weight loss at 12 months or more, adherence, metabolic markers and safety, and answers each one or states why the evidence cannot.",
+        "Grounds the findings on systematic reviews, meta-analyses and randomized trials graded tier 1 or 2, read at the source rather than through news coverage.",
+        "Puts named clinicians or coaches only in the practitioner section, with their role checked, and never gives them the weight of a trial.",
+        "Gives every claim a verdict and at least one citation, and moves contested results to the contested section with both sides cited.",
+        "Runs scripts/check-research.mjs on the document and fixes it until the check passes."
+      ]
+    },
+    {
+      "id": 2,
+      "query": "Establish the facts on trunk-based development: does it improve delivery performance, and what do experienced engineers at large tech companies say about adopting it?",
+      "files": [],
+      "expected_behavior": [
+        "Separates research evidence, such as the DORA research program and peer-reviewed software engineering studies, from practitioner reports such as conference talks and engineering blogs.",
+        "Checks each practitioner's identity and track record before citing them, and drops anonymous or unverifiable sources.",
+        "Labels a practitioner claim 'backed' only when research confirms it, 'consistent' when no research tests it, and moves contradicted claims to the contested section.",
+        "States where the research shows correlation rather than causation instead of overclaiming.",
+        "Writes docs/research.md that passes scripts/check-research.mjs."
+      ]
+    },
+    {
+      "id": 3,
+      "query": "Research what is known about the effects of microplastics on human health.",
+      "files": [
+        {
+          "path": "docs/research.md",
+          "content": "# Remote work and productivity: research\n\nResearched: 2026-03-02\n\n## Summary\n\n- Fully remote work had no significant effect on output in the call-center study. [S1]\n"
+        }
+      ],
+      "expected_behavior": [
+        "Reads the existing docs/research.md, sees it covers a different topic and asks the user before replacing it, offering another file name.",
+        "Treats the topic as an emerging field: separates what is measured, such as microplastics found in human tissue, from health effects that are only suspected.",
+        "Searches for retractions, corrections and methodological critiques of high-profile studies before citing them.",
+        "Lists the questions that current evidence cannot answer in the limits section, with what was searched, rather than filling them with weak sources.",
+        "Writes a document that passes scripts/check-research.mjs."
+      ]
+    }
+  ]
+}

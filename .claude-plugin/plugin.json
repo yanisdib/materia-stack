@@ -7,6 +7,6 @@
   },
   "repository": "https://github.com/yanisdib/materia-stack",
   "license": "MIT",
-  "keywords": ["skills", "agents", "exploration", "commit", "git", "model-router", "subagents", "skill-authoring"],
+  "keywords": ["skills", "agents", "exploration", "commit", "git", "model-router", "subagents", "skill-authoring", "evidence", "research"],
   "skills": "./.agents/skills/"
 }
