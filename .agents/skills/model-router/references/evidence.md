@@ -15,3 +15,15 @@
 | Fallbacks cross family and keep class | user requirement | 2026-11-29 |
 | Class tags (fast, mid, flagship) | design choice | By price and OpenRouter positioning |
 | Red-team model must differ in family from the author; scout edit limits (3 files, 150 lines); `sensitive_paths` list; turn caps; output caps | design choice | 2026-11-29 |
+| Copilot custom agent fields (name, description, model list, tools, reasoning-effort, agents) | source | https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference, read 2026-11-29 |
+| Copilot CLI custom agents | source | https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli, read 2026-11-29 |
+| Copilot models and pricing; usage-based billing since 2026-06-01, 1 AI credit = $0.01 | source | https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing.md, read 2026-11-29 |
+| GitHub Models catalog retired, so no public Copilot model list is checked online | source | https://docs.github.com/en/rest/models/catalog, read 2026-11-29 |
+| Codex config keys and subagents (`model`, `model_reasoning_effort`, `developer_instructions`) | source | https://learn.chatgpt.com/docs/config-file/config-reference and https://learn.chatgpt.com/docs/agent-configuration/subagents, read 2026-11-29 |
+| OpenCode agents, models and providers (`mode: subagent`, permissions, `provider/model` ids) | source | https://opencode.ai/docs/agents/, /models/ and /providers/, read 2026-11-29 |
+| Antigravity subagents (`.agents/agents`, model tiers, tools, `commandExecutionPolicy`) | source | https://antigravity.google/docs/subagents?tab=cli, read 2026-11-29 |
+| Gemini CLI is transitioning to Antigravity CLI | source | https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli, read 2026-11-29 |
+| Blended price `(3*in + out)/4` ranks candidates within a billing kind | design choice | 2026-11-29 |
+| Pins override the ranking per route and are validated, never silently fixed | design choice | 2026-11-29 |
+| Red-team renders with no tools where the harness allows it; Claude Code and Codex cannot, so they warn | design choice | 2026-11-29 |
+| `prefer_families` and per-route `route_prefs` order candidates after billing and before price | user decision | 2026-11-29 |

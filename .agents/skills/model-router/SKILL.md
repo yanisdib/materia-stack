@@ -3,7 +3,7 @@ name: model-router
 description: Choose the model, effort, brief and isolation for a sub-agent by task nature, with escalation rules, guardrails and fallbacks. Use before delegating work to a sub-agent or picking a model for one.
 ---
 
-Route each delegated task to the cheapest model that can do it, at the lowest effort that works, with a brief that carries only what it needs. `routes.json` is the source of truth for models, efforts, tools and fallbacks; this file is the policy.
+Route each delegated task to the cheapest model class that can do it, at the lowest effort that works, with a brief that carries only what it needs. Models are classes: fast, mid and flagship. `routes.json` sets each route's class, effort and tools. The user's profile says which models they can reach.
 
 ## Delegate or inline
 
@@ -11,24 +11,24 @@ Delegate only when the input is large or noisy (web pages, logs, big repos), the
 
 ## Routes
 
-| Task | Route |
-|---|---|
-| Known doc URLs | `web-extractor` |
-| Open web search for facts | `web-researcher` |
-| Compare or judge sources, conflicting evidence, subtle topics | `web-analyst` |
-| Repo search or mapping, huge logs, test scaffolding, localized machine-verifiable edits, context packs | `scout` |
-| Code from a clear spec | `implementer` (medium; high when complex) |
-| First-pass PR or diff review | `reviewer` |
-| Multi-service architecture upfront, ambiguous spec, PR merge quality, boundary adherence | `architect` |
-| Hostile review for logic flaws, races, security holes | `red-team` |
+| Task | Route | Class |
+|---|---|---|
+| Known doc URLs | `web-extractor` | fast |
+| Open web search for facts | `web-researcher` | fast |
+| Compare or judge sources, conflicting evidence, subtle topics | `web-analyst` | mid |
+| Repo search or mapping, huge logs, test boilerplate, localized machine-verifiable edits, context packs | `scout` | fast |
+| Code from a clear spec | `implementer` (medium; high when complex) | mid |
+| First-pass PR or diff review | `reviewer` | mid |
+| Multi-service architecture upfront, ambiguous spec, PR merge quality, boundary adherence | `architect` | flagship |
+| Hostile review for logic flaws, races, security holes | `red-team` | flagship |
 
-A routine CRUD or UI ticket with a clear spec goes straight to `implementer` at medium and never to `architect`.
+A routine ticket with a clear spec goes to `implementer` at medium, never to `architect`.
 
 ## Brief
 
-Always use a fresh subagent through its named agent, never a fork: a fork inherits the whole conversation and ignores tool and model settings.
+Always use a fresh sub-agent through its named agent, never a fork: a fork inherits the whole conversation and ignores tool and model settings. When your harness has no sub-agents, do the work inline and keep the same brief fields as a checklist.
 
-- Web briefs list explicit URLs: `.md`, `llms.txt` or raw docs pages, one hop, no crawling, primary sources over aggregators. Name the facts to find; Haiku at low effort skips searches otherwise.
+- Web briefs list explicit URLs: `.md`, `llms.txt` or raw docs pages, one hop, no crawling, primary sources over aggregators. Name the facts to find; fast models at low effort skip searches otherwise.
 - Code briefs carry the spec, the git diff, related interfaces and test results only, plus a file allowlist. No conversation history.
 - Prefer a scout context pack over raw files or logs.
 
@@ -47,36 +47,37 @@ Boundaries: <what not to do>
 
 ## Effort
 
-Start at the route's `primary.effort`. Raise one step only after a failure, and stay inside `allowed_efforts`.
+Start at the effort in the route's resolved primary. Raise one step only after a failure, and stay inside the route's `allowed_efforts` in `routes.json`.
 
 Never:
 - implementer at low;
-- Sonnet writing code above high (max cuts the pass rate about 5% through out-of-scope edits);
-- Opus at max.
+- a mid-class model writing code above high (a model's `caps.write_effort_cap` can lower this);
+- a flagship model at max, except red-team when the user asks.
 
-Reserve xhigh for risky diffs (auth, concurrency, money, migrations, multi-service) and escalations. Red-team runs at high; use max only when the user asks.
+Reserve xhigh for risky diffs (auth, concurrency, money, migrations, multi-service) and escalations. Red-team runs at high.
 
 ## Escalation
 
-The ladder in `routes.json`:
+The ladder in `routes.json`, by class:
 
-1. Sonnet medium, or high if the task is complex.
-2. Sonnet high, one retry with a fresh brief: diff so far, failing output, related interfaces.
-3. Opus high.
-4. Opus xhigh.
+1. Mid, medium, or high if the task is complex.
+2. Mid, high, one retry with a fresh brief: diff so far, failing output, related interfaces.
+3. Flagship, high.
+4. Flagship, xhigh.
 5. Stop and report.
 
-Escalate to Opus only when Sonnet fails twice on the same bug, edits unrelated files, or the spec has subtle cross-service ambiguity. Check `git diff --name-only` against the allowlist, and compare failure signatures (failing test id plus first error line) between attempts.
+Escalate to flagship only when a mid model fails twice on the same bug, edits unrelated files, or the spec has subtle cross-service ambiguity. Check `git diff --name-only` against the allowlist and compare failure signatures (failing test id plus first error line) between attempts.
 
-A Sonnet xhigh pass is for read-only review or diagnosis, never for writing. Opus writes only through escalation: re-invoke `implementer` with `model: opus`.
+Mid xhigh is for read-only review or diagnosis, never for writing. A flagship model writes only through escalation: re-invoke `implementer` at the step's class and effort.
 
-Start at Opus only for upfront multi-service architecture, ambiguous specs, and PR merge quality or boundary checks.
+Start at flagship only for upfront architecture, ambiguous specs, and merge-quality or boundary checks.
 
 ## Guardrails
 
-- Scout and its DeepSeek fallback never decide cross-service architecture and never make security edits unless a verify command passes. You run the verify command and `git diff --name-only`, and revert anything outside the allowlist or under `sensitive_paths`.
+- Scout and any dispatch fallback never decide cross-service architecture and never make security edits unless a verify command passes. You run the verify command and `git diff --name-only`, and revert anything outside the allowlist or under `sensitive_paths`.
+- Scout edits at most 3 files and 150 lines, and runs no shell.
 - No reviewer at any effort edits files or commits. Red-team is read-only.
-- Pass Sonnet only the diff, related interfaces and test results.
+- Pass a mid model only the diff, related interfaces and test results.
 - Fallbacks cross family and keep class. Use one only when the primary is unavailable (allowance exhausted, rate-limited, overloaded), never because the task is big. If the fallback's backend is not reachable from your harness, report the outage and ask the user.
 
 ## Red-team flow
@@ -84,9 +85,13 @@ Start at Opus only for upfront multi-service architecture, ambiguous specs, and 
 1. Send the red-team model only the original intent, the diff, related interfaces and test results. Never send the implementer's reasoning or earlier review findings.
 2. It returns JSON that follows `references/red-team-findings.schema.json`, ranked, each finding with an exploit.
 3. A `reviewer` at high confirms or refutes each finding with a failing test or trace.
-4. Only confirmed findings go to `implementer`, or to Opus for boundary or cross-service issues.
-5. The reviewing family must differ from the author's family. If the red-team chain is exhausted, report it and ask the user instead of substituting Opus.
+4. Only confirmed findings go to `implementer`, or to a flagship model for boundary or cross-service issues.
+5. The reviewing family must differ from the author's family. If the red-team chain is exhausted, report it and ask the user instead of substituting another model.
 
 ## Invoking
 
-In Claude Code, call the Agent tool with `subagent_type` set to the route's agent. Pass `model` or `effort` only to override (escalation). Everything else, including OpenRouter routes and other harnesses, is in `references/harnesses.md`. Evidence for each rule is in `references/evidence.md`.
+Read `resolved.json` in this directory for the default profile. For another profile, run `node scripts/router.mjs resolve` (Node 18 or later, no packages) to get this user's model, effort and fallbacks per route. Use the entry's `harness` and `mode`.
+
+- Read `references/harnesses.md` for the profile format, per-harness file keys and the dispatch contract.
+- Read `references/evidence.md` to see the source of a rule before changing it.
+- Run `node scripts/router.mjs doctor` after editing a profile, and `generate` to write agent files.

@@ -1,26 +1,90 @@
 # Harnesses
 
-## 1. Claude Code on Pro
+## Contents
 
-Seven of the eight routes map to agents in `agents/`: scout, web-extractor, web-researcher, web-analyst, implementer, reviewer, architect. The eighth, red-team, runs on OpenRouter (section 2). Invoke an agent with the Agent tool and `subagent_type` set to its name. Installed as a plugin, the type may carry the plugin prefix (for example `materia-stack:scout`); use the name `/agents` lists.
+- 1. Profiles: schema, selection order, resolver ranking, doctor ids
+- 2. Capability matrix
+- 3. Files and keys per harness
+- 4. Claude Code on Pro
+- 5. Dispatch contract for OpenRouter routes
+- 6. Effort vocabulary
+- 7. Not verified
 
-- A per-invocation `model` (alias: haiku, sonnet, opus) or `effort` overrides the agent file. Claude Code does not clamp them, so the caps in `routes.json` are the lead's job and the lint's.
+## 1. Profiles
+
+A profile says which backends and models one user can reach. The resolver turns routes plus a profile into `resolved.json`.
+
+Schema (`profiles/default.json` is the reference):
+
+- `version`, `name`, `lead_harness`, `runtime_ids_verified` (boolean).
+- `billing_order`: order of billing kinds, default `allowance, credits, metered`.
+- `backends`: list of `{id, harness, billing, models}`. `harness` is one of claude-code, copilot, codex, opencode, antigravity, dispatch. `models` maps a catalog id to the runtime id the harness uses (Claude alias, Copilot id, OpenCode `provider/model`, Codex model string, Antigravity `flash` or `pro`, OpenRouter slug).
+- `prefer_families`: optional list of families, for example `["anthropic","openai","google"]`.
+- `route_prefs`: optional `{ <route>: { prefer_families: [...] } }`. The per-route list wins over the top-level one.
+- `pins`: optional `{ <route>: { primary, fallbacks } }`, each entry `{model, effort, backend?}`. A pin replaces the ranking for that route. An invalid pin is an error (P02), never fixed silently. A fallback pin may use an effort below the route's allowed efforts only on a model without mandatory reasoning.
+
+Selection order: `--profile <path>`, then env `MODEL_ROUTER_PROFILE`, then `profile.local.json` in the skill directory (gitignored), then `profiles/default.json`.
+
+Billing kinds: `allowance` is a subscription quota, `credits` is prepaid credits, `metered` is pay per token.
+
+Resolver ranking, per route:
+
+1. Keep models of the route's class. Drop those that cannot do the route's web need or cannot take an allowed effort.
+2. Sort by billing rank in `billing_order`.
+3. Then by index in `prefer_families`. Unlisted families come after listed ones, in catalog order.
+4. Then by blended price, `(3*in + out)/4`.
+5. Then by backend order in the profile, then catalog key. A model on two backends counts once.
+6. The first is the primary. Fallbacks are the next candidates of a different family, up to `max_fallbacks`.
+
+A route with `independence: author_family_differs` (red-team) excludes the implementer's family. `resolved.json` also lists `by_author_family` chains.
+
+Doctor ids: S01 schema, X01 and X02 resolution, P02 pins, R03 to R13 rules, A01 adapter warnings, A02 adapter errors, W02 and W03 wiring, W05 stale adapter files, G01 drift, E01 environment, P01 unverified runtime ids, O01 online check.
+
+## 2. Capability matrix
+
+| Adapter | Status | Model per agent | Effort per agent | Tool limits | Read-only | Web | Native fallback list |
+|---|---|---|---|---|---|---|---|
+| claude-code | stable | yes | yes | yes | yes | yes | no |
+| copilot | stable (VS Code); CLI experimental; cloud agent unsupported | yes | yes | yes | yes | yes | yes |
+| codex | experimental | yes | yes | no | no | yes | no |
+| opencode | stable | yes | yes | yes | yes | yes | no |
+| antigravity | stable | yes | no | yes | yes | no | no |
+| dispatch | stable | no | no | no | no | unverified | yes |
+
+Only routes whose primary harness is the adapter get files. Fallbacks on another harness are reached through your own harness.
+
+## 3. Files and keys per harness
+
+- claude-code: `agents/<name>.md`, frontmatter `name, description, model, effort, maxTurns, tools, omitClaudeMd`. Tools: read is `Read, Grep, Glob`; write is `Edit, Write`; shell is `Bash`; web is `WebSearch, WebFetch`. Red-team has no tools, which this format cannot express, so it renders `Read, Grep, Glob` and the prompt forbids using them.
+- copilot: `.github/agents/<name>.agent.md`, frontmatter `name, description, model` (list: primary, then fallbacks on Copilot), `reasoning-effort`, `tools`, `agents: []`. Tools: `read, search`, `edit`, `execute`, `web`. Red-team renders `tools: []`.
+- codex: `.codex/agents/<name>.toml`, keys `name, description, developer_instructions, model, model_reasoning_effort`. Tools cannot be limited and `sandbox_mode` cannot be set per role, so read-only and no-tools are instruction-level. Run the session with `sandbox_mode = read-only` for review work.
+- opencode: `.opencode/agents/<name>.md`, frontmatter `description`, `mode: subagent`, `model: <runtime id>#<effort>`, `permissions` list of `{action, resource, effect}` over read, glob, grep, edit, shell, webfetch, websearch, subagent. Everything not needed is denied. Red-team denies all.
+- antigravity: `.agents/agents/<name>.md`, frontmatter `name, description, model` (`flash` or `pro`), `tools` (`view_file, grep_search`, `replace_file_content`, `run_command`), `commandExecutionPolicy` (`off`, or `sandbox` when the route needs shell). Red-team renders `tools: []` and `off`. Web routes never resolve here.
+- dispatch: no files. Read `resolved.json` and follow section 5.
+
+Run `node scripts/router.mjs generate --profile <path>` to write files. `generate --check` lists drift. Harness-wide warnings print once per profile with the harness id as prefix.
+
+## 4. Claude Code on Pro
+
+Agents in `agents/` cover the routes whose primary is on Claude Code. In the default profile that is scout, web-extractor, web-researcher, web-analyst, implementer, reviewer and architect. Red-team runs by dispatch. Invoke an agent with the Agent tool and `subagent_type` set to its name. Installed as a plugin, the type may carry the plugin prefix (for example `materia-stack:scout`); use the name `/agents` lists.
+
+- A per-invocation `model` (alias: haiku, sonnet, opus) or `effort` overrides the agent file. Claude Code does not clamp them, so the caps in `routes.json` are the lead's job and the doctor's.
 - Environment overrides silently defeat routing. Unset them: `CLAUDE_CODE_SUBAGENT_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, `CLAUDE_CODE_EFFORT_LEVEL`.
 - The session effort does not apply to subagents on another model, so agent files pin `effort`.
 - Install: `npx skills add` installs skills only. The agents come with the plugin (root `agents/` is the plugin default) or by copying `agents/`.
 - Layout: `agents/` is canonical; `.claude/agents/` holds symlinks to it.
 - Do not point Claude Code at OpenRouter as its endpoint: that replaces the Pro login.
 
-## 2. Dispatch contract for OpenRouter routes
+## 5. Dispatch contract for OpenRouter routes
 
 Your harness must do the following.
 
 - POST to the chat completions API with `model` set to the primary slug and `models` set to the fallback slugs in order. This is server-side fallback, billed at the model actually used.
-- Send `reasoning: {effort}` exactly as the registry says.
+- Send `reasoning: {effort}` exactly as `resolved.json` says.
 - Clamp a requested effort to the model's `supported_efforts` by taking the nearest lower supported one. Never send `none` to a model with `mandatory_reasoning`. Always send `none` explicitly to DeepSeek, which defaults to high.
 - Set `provider: {data_collection: "deny"}` by default. Set `zdr: true` only per route, since it can shrink the provider set.
 - Send no `tools` for red-team. Ask for JSON that follows the schema, validate it, and reject it otherwise.
-- OpenRouter models cannot edit files. For editing routes (the scout and implementer fallbacks), ask for a unified diff or new-file contents, apply it yourself, enforce the route's `edit_limits` and the brief's allowlist, reject anything that touches `sensitive_paths`, run the verify command, and revert on failure.
+- OpenRouter models cannot edit files. For editing routes (mode `patch-return`), ask for a unified diff or new-file contents, apply it yourself, enforce the route's `edit_limits` and the brief's allowlist, reject anything that touches `sensitive_paths`, run the verify command, and revert on failure.
 - Size `max_tokens` so reasoning cannot exhaust it (reasoning tokens bill as output). Treat empty content with `finish_reason: "length"` as a failure and retry once with a larger `max_tokens`.
 - Before sending repo content, refuse `sensitive_paths` and scan for secret-like strings. Report file:line, never the value.
 - Estimate input tokens and fail instead of truncating.
@@ -28,11 +92,11 @@ Your harness must do the following.
 - For scout output, drop any `path:line` that does not exist.
 - Log metadata only: route, model used, effort, token counts, finish reason. Never log prompts or responses.
 
-DeepSeek V4.1 Flash costs about the same as Haiku 5.5, so its benefit is saving Pro allowance, not dollars. The registry pins the unsuffixed slug; a newer `-1017` snapshot exists at about 3x the input price. Gemini 4 Argon tops out at `high`: clamp xhigh or max to `high`.
+DeepSeek V4.1 Flash costs about the same as Haiku 5.5, so its benefit is saving Pro allowance, not dollars. The catalog pins the unsuffixed slug; a newer `-1017` snapshot exists at about 3x the input price. Gemini 4 Argon tops out at `high`: clamp xhigh or max to `high`.
 
-## 3. Effort vocabulary
+## 6. Effort vocabulary
 
-| Registry | Claude Code `effort` | OpenRouter `reasoning.effort` |
+| Catalog | Claude Code `effort` | OpenRouter `reasoning.effort` |
 |---|---|---|
 | none | not available | none (non-mandatory models only) |
 | low | low | low |
@@ -41,15 +105,11 @@ DeepSeek V4.1 Flash costs about the same as Haiku 5.5, so its benefit is saving 
 | xhigh | xhigh | xhigh |
 | max | max | max |
 
-## 4. Other harnesses
+## 7. Not verified
 
-1. Read `routes.json`.
-2. Classify the task to a route per `SKILL.md`.
-3. Pick the primary on its backend.
-4. On unavailability, take the next fallback and clamp its effort.
-5. Enforce the guardrails and the escalation ladder.
-
-## 5. Not verified
-
-- Open-ended web search on the OpenRouter fallback.
-- OpenRouter's "bring your own subscription" gateway mode with a Pro login. The terms were not checked; nothing here depends on it.
+- Copilot CLI support for the model list, `reasoning-effort` and `tools` fields, and the Copilot runtime model ids in the example profile.
+- Codex project-level `[agents]` support, and read-only roles (`sandbox_mode` per role).
+- OpenCode effort variants (`#<effort>`) for each provider.
+- Antigravity per-agent effort and web tool names.
+- Open-ended web search on dispatch.
+- OpenRouter's "bring your own subscription" gateway mode with a subscription login. The terms were not checked; nothing here depends on it.
