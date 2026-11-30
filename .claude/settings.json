@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Before acting on this request, apply the model-router skill (.agents/skills/model-router/SKILL.md, section Every request). Answer inline unless its delegation rule holds. Only then choose the route and write the brief.'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

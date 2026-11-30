@@ -1,9 +1,18 @@
 ---
 name: model-router
-description: Choose the model, effort, brief and isolation for a sub-agent by task nature, with escalation rules, guardrails and fallbacks. Use before delegating work to a sub-agent or picking a model for one.
+description: Route each request. Answer inline, or delegate to a sub-agent and choose its model, effort, brief and isolation by task nature, with escalation rules, guardrails and fallbacks. Use on every user request before acting, and before delegating work or picking a model for one.
 ---
 
 Route each delegated task to the cheapest model class that can do it, at the lowest effort that works, with a brief that carries only what it needs. Models are classes: fast, mid and flagship. `routes.json` sets each route's class, effort and tools. The user's profile says which models they can reach.
+
+## Every request
+
+Run this on each user request before you act:
+
+1. Answer inline when the request needs no sub-agent. Questions, single-file edits and anything that fits your context stop here.
+2. Otherwise apply the delegation rule below. If it fails, do the work inline. If it holds, pick the route from the table and write the brief.
+
+The router makes the decision on each request. A request that fails the delegation rule never reaches a sub-agent.
 
 ## Delegate or inline
 
