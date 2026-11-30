@@ -361,7 +361,7 @@ export function checkWiring({ routes, resolved, root }) {
   const names = Object.entries(resolved.routes).filter(([n, r]) => r.primary?.harness === "claude-code" && routes.routes[n].prompt).map(([n]) => n);
   if (names.length) {
     for (const n of names) out.push(checkLink(root, path.join(root, ".claude", "agents", `${n}.md`), path.join(root, "agents", `${n}.md`)));
-    out.push(checkLink(root, path.join(root, ".claude", "skills", "model-router"), path.join(root, ".agents", "skills", "model-router")));
+    out.push(checkLink(root, path.join(root, ".claude", "skills", "model-router"), path.join(root, "skills", "model-router")));
   }
   try {
     const p = readJson(path.join(root, ".claude-plugin", "plugin.json"));

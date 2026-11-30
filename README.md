@@ -16,7 +16,7 @@ Agent skillset for different domains.
 
 ## Agents
 
-The seven agents are the Claude Code routes the model-router uses. They are generated from `.agents/skills/model-router/profiles/default.json`. For other harnesses, run `node .agents/skills/model-router/scripts/router.mjs generate --profile <path>`.
+The seven agents are the Claude Code routes the model-router uses. They are generated from `skills/model-router/profiles/default.json`. For other harnesses, run `node skills/model-router/scripts/router.mjs generate --profile <path>`.
 
 - **scout**: maps repos, digests logs, makes small localized edits; fast class, low.
 - **web-extractor**: extracts named facts from known URLs; fast class, low.
@@ -33,13 +33,13 @@ In the default profile these are Haiku, Sonnet and Opus. Red-team and every fall
 Copy the default profile, edit it, check it, then generate:
 
 ```sh
-cp .agents/skills/model-router/profiles/default.json .agents/skills/model-router/profile.local.json
+cp skills/model-router/profiles/default.json skills/model-router/profile.local.json
 # edit profile.local.json: backends, models, billing
-node .agents/skills/model-router/scripts/router.mjs doctor
-node .agents/skills/model-router/scripts/router.mjs generate
+node skills/model-router/scripts/router.mjs doctor
+node skills/model-router/scripts/router.mjs generate
 ```
 
-`profile.local.json` is gitignored. Examples are in `.agents/skills/model-router/profiles/examples/`.
+`profile.local.json` is gitignored. Examples are in `skills/model-router/profiles/examples/`.
 
 ## Install
 
@@ -60,12 +60,12 @@ As a Claude Code plugin:
 
 ## Layout
 
-Skills live in `.agents/skills/<name>/SKILL.md`, the agent-neutral location. `.claude/skills/<name>` is a symlink to each one, so Claude Code reads the same files when you work in this repo. The plugin manifest in `.claude-plugin/` points at `.agents/skills/`. Agents live in `agents/` (the plugin default), with `.claude/agents/<name>.md` symlinks.
+Skills live in `skills/<name>/SKILL.md`, where the `skills` CLI and Claude Code plugins look by default. `.agents/skills` is a symlink to `skills/`, so agents that read the agent-neutral location find the same files when you work in this repo. `.claude/skills/<name>` is a symlink to each skill for Claude Code. Agents live in `agents/` (the plugin default), with `.claude/agents/<name>.md` symlinks.
 
-To add a skill, create `.agents/skills/<name>/SKILL.md` and symlink it:
+To add a skill, create `skills/<name>/SKILL.md` and symlink it:
 
 ```sh
-ln -s ../../.agents/skills/<name> .claude/skills/<name>
+ln -s ../../skills/<name> .claude/skills/<name>
 ```
 
 To add an agent, create `agents/<name>.md` and symlink it:

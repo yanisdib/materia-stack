@@ -165,7 +165,7 @@ function buildRepo() {
   fs.mkdirSync(path.join(root, ".claude-plugin"));
   fs.writeFileSync(path.join(root, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "x", version: "0.1.0" }));
   for (const f of fs.readdirSync(path.join(root, "agents"))) fs.symlinkSync(`../../agents/${f}`, path.join(root, ".claude", "agents", f));
-  fs.symlinkSync("../../.agents/skills/model-router", path.join(root, ".claude", "skills", "model-router"));
+  fs.symlinkSync("../../skills/model-router", path.join(root, ".claude", "skills", "model-router"));
   return { root, resolved };
 }
 
@@ -195,7 +195,7 @@ test("W02, W03 and W04 in a temp repo, and a clean repo passes every check", () 
     const skill = path.join(root, ".claude", "skills", "model-router");
     fs.unlinkSync(skill);
     assert.ok(wiring().some((f) => f.id === "W02" && /model-router/.test(f.message)));
-    fs.symlinkSync("../../.agents/skills/model-router", skill);
+    fs.symlinkSync("../../skills/model-router", skill);
 
     const manifest = path.join(root, ".claude-plugin", "plugin.json");
     fs.writeFileSync(manifest, JSON.stringify({ version: "latest" }));
@@ -224,7 +224,7 @@ test("G01 reports drift in a temp repo", () => {
     assert.equal(g01().length, 1);
     assert.match(g01()[0].message, /agents\/scout\.md/);
     fs.writeFileSync(file, good);
-    fs.rmSync(path.join(root, ".agents", "skills", "model-router", "resolved.json"));
+    fs.rmSync(path.join(root, "skills", "model-router", "resolved.json"));
     assert.match(g01()[0].message, /resolved\.json is missing/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

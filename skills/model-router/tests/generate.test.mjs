@@ -10,7 +10,7 @@ import { planFiles, generate, resolvedRel } from "../scripts/lib/generate.mjs";
 import { ADAPTERS } from "../scripts/lib/adapters/index.mjs";
 
 const SK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const REPO = path.resolve(SK, "..", "..", "..");
+const REPO = path.resolve(SK, "..", "..");
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(SK, p), "utf8"));
 const catalog = readJson("catalog.json");
 const routes = readJson("routes.json");
@@ -53,7 +53,7 @@ test("only routes whose primary harness matches get files; red-team gets none", 
 test("resolved.json is planned only for the default profile", () => {
   assert.ok(planFiles({ routes, profile, resolved, skDir: SK, withResolved: true }).some((f) => f.path === resolvedRel(SK)));
   assert.ok(!planFiles({ routes, profile, resolved, skDir: SK }).some((f) => f.path.endsWith("resolved.json")));
-  assert.equal(resolvedRel(SK), path.join(".agents", "skills", "model-router", "resolved.json"));
+  assert.equal(resolvedRel(SK), path.join("skills", "model-router", "resolved.json"));
 });
 
 test("generate writes into a root, and --check detects drift without writing", () => {
