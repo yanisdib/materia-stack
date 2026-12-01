@@ -1,6 +1,6 @@
 # Coverage checklists
 
-Pick the checklist for the idea's type, and combine checklists when the idea spans more than one. Each line is a dimension that needs at least one decided node in the map. Add dimensions specific to the idea. Drop a dimension only when the user explicitly says it does not apply, and record that as a decision.
+Pick the checklist for the idea's type, and combine checklists when the idea spans more than one. Each line is a dimension that needs at least one `DECIDED` decision in the map. Add dimensions specific to the idea. Drop a dimension only when the user explicitly says it does not apply, and record that as a decision.
 
 ## Software product
 
@@ -11,7 +11,7 @@ Pick the checklist for the idea's type, and combine checklists when the idea spa
 - **Data**: database and storage, schema ownership, migrations, backups, retention.
 - **Identity**: authentication, accounts, roles and permissions.
 - **Integrations**: third-party APIs, AI models and providers with fallbacks, payments.
-- **Security and privacy**: personal data handled, threats, secrets, applicable regulation (for example GDPR, COPPA).
+- **Security and privacy**: personal data handled, threats, secrets, applicable regulation, such as GDPR or COPPA.
 - **Quality**: testing strategy, CI, release checks.
 - **Operations**: environments, deployment, monitoring and logging, incident response.
 - **Accessibility and language**: accessibility target, supported languages.

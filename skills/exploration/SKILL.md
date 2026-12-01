@@ -11,21 +11,21 @@ Chart the idea as a **decision map**. The user's original request is the origin.
 
 A decision is **decided** once the user explicitly chooses. The **frontier** is every open decision whose dependencies are all decided. You can ask these now without guessing at answers you haven't heard. A decision that depends on another open one belongs to a later frontier.
 
-Write the map to `./docs/decision-map.md`: exactly that name, in the `docs` folder at the project root. Create the folder if it is missing. If you're not in the repository the idea belongs to, say so before creating the file. Follow the layout in [references/decision-map-template.md](references/decision-map-template.md). The file has four parts, each with one job:
+Write the map to `./docs/decision-map.md`. Use exactly that name, in the `docs` folder at the project root. Create the folder if it is missing. If you're not in the repository the idea belongs to, say so before creating the file. Follow the layout in [references/decision-map-template.md](references/decision-map-template.md). The file has four parts, each with one job:
 
-- **Status (top).** The recap, the current round and its frontier, and the **Open** list: every decision or check still needing a call, with the reason and the blocking condition if any. A session that loses its context must be able to resume from this part alone.
+- **Status, at the top.** The recap, the current round and its frontier, and the **Open** list: every decision or check still needing a call, with the reason and the blocking condition if any. A session that loses its context must be able to resume from this part alone.
 - **Part 1, Decisions.** Grouped by the round and frontier in which each was asked. Every decision is a full entry with its state shown, `DECIDED` or `OPEN`, and these fields:
   - **Decision**: the choice, with any detail the user added.
   - **What it means**: how it will be carried out, and what it rules out.
   - **Depends on / Unblocks**: decision IDs.
   - **Evidence**: evidence IDs only.
-- **Part 2, Sources and evidence.** Every fact and every source, grouped by topic (for example market, studies, regulation, platform). Each item has its ID, its source, and exactly one status tag. Studies that compare results go in a table: study, setting, result, status.
-- **Part 3, Round log (bottom).** A table per round mapping each question to its decision ID and the user's answer. Round history stays here, not in the status summary.
+- **Part 2, Sources and evidence.** Every fact and every source, grouped by topic, such as market, studies, regulation, or platform. Each item has its ID, its source, and exactly one status tag. Studies that compare results go in a table: study, setting, result, status.
+- **Part 3, Round log, at the bottom.** A table per round mapping each question to its decision ID and the user's answer. Round history stays here, not in the status summary.
 
 Rules for keeping the map:
 
 - **Sources and decisions stay apart.** Part 1 never holds a source, URL, author, or citation, only evidence IDs. Part 2 never states a choice.
-- **Stable IDs.** Give each decision and evidence item an ID (A1, B0, E3…). Add new IDs. Retire an old one by marking it, never by renumbering, because other documents cite these IDs.
+- **Stable IDs.** Give each decision and evidence item an ID, such as A1, B0, or E3. Add new IDs. Retire an old one by marking it, never by renumbering, because other documents cite these IDs.
 - **Status tags.** Tag every evidence item with one of: `[confirmed]`, `[corrected]`, `[secondary]`, `[unverified]`, `[contested]`, `[do not cite]`. When a check corrects a fact, fold the correction into that item and update its tag. Do not keep a separate corrections list.
 - **Flag a changed fact.** If a new fact changes a decision, set it back to `OPEN`, add it to the Open list, and say why. Do not edit the decision silently.
 - **Our reading.** Label your own synthesis across sources as "Our reading". It is an inference, not a source claim.
@@ -43,24 +43,24 @@ Before anything else, check for `./docs/decision-map.md`. When it exists, it is 
 
 ## Coverage
 
-A missed decision is the costliest failure, because the plan inherits the gap. Before Round 1, build a **coverage list**: every dimension the idea needs decided. Start from the checklist for the idea's type in [references/coverage.md](references/coverage.md), then add what is specific to this idea. Keep the list in the status part of the map.
+A missed decision is the costliest failure, because the plan is then built without it. Before Round 1, build a **coverage list** of every dimension the idea needs decided. Start from the checklist for the idea's type in [references/coverage.md](references/coverage.md), then add what is specific to this idea. Keep the list in the status part of the map.
 
-- Give every dimension at least one decision node, even one the user never mentioned or that seems obvious. A dimension the existing map already decides is covered.
+- Give every dimension at least one decision, even one the user never mentioned or that seems obvious. A dimension the existing map already decides is covered.
 - **Complete each pair.** When a decision covers one side of a system, add its counterpart: client and server, frontend and backend, write and read, build and run, launch and operations, success and failure. Deciding the client stack without the server stack is a gap.
-- After each round, check the coverage list against the map. A dimension with no node is a gap: add it to the next frontier.
-- Before the recap, walk the list one last time. The exploration cannot end while any dimension lacks a decided node.
+- After each round, check the coverage list against the map. A dimension with no decision is a gap. Add it to the next frontier.
+- Before the recap, check the list one last time. The exploration cannot end while any dimension lacks a `DECIDED` decision.
 
 Every decision needs an answer from the user. "Not needed" or "defer" counts only when the user chooses it explicitly. Record the reason and, for a deferral, the condition that reopens it. Never mark a decision decided on your own assumption.
 
 ## Rounds
 
-1. List the frontier. Remove any question the existing map already settles (see Existing map).
+1. List the frontier. Remove any question the existing map already settles, as the Existing map section describes.
 2. Ask the rest in one round, in the format below.
-3. Wait for the user. Only their explicit answer decides. Accepting a recommendation counts ("1 yes", "2b").
+3. Wait for the user. Only their explicit answer decides. Accepting a recommendation counts, as in "1 yes" or "2b".
 4. Read each answer in full, not only its letter.
    - If the letter and the explanation disagree, or the answer's scope is unclear, quote both back and ask again. Never pick for the user.
-   - A changed choice ("a, but…") is a new choice. Write it out and confirm it, or open a follow-up.
-5. Keep the round open until every question in it is decided. Re-ask the open ones under the same round number, and guide the user through any they cannot decide (see Guiding).
+   - A changed choice, such as "a, but…", is a new choice. Write it out and confirm it, or open a follow-up.
+5. Keep the round open until every question in it is decided. Re-ask the open ones under the same round number, and guide the user through any they cannot decide, as the Guiding section describes.
 6. Check what each answer implies. Ask:
    - What does it newly require?
    - What does it rule out?
@@ -68,12 +68,12 @@ Every decision needs an answer from the user. "Not needed" or "defer" counts onl
    - What is its counterpart, and is that decided too?
 
    Each gap becomes a new question.
-7. Merge the answers into the map: each decision as a full `DECIDED` entry in Part 1, its evidence links, the round-log row in Part 3, the Open list, and the coverage list. Decided nodes put the ones that depend on them on the frontier, and an answer can add, remove, or reorganize branches.
-8. Start the next round by showing what the last one decided (see Format), then ask the new frontier.
+7. Merge the answers into the map: each decision as a full `DECIDED` entry in Part 1, its evidence links, the round-log row in Part 3, the Open list, and the coverage list. Each `DECIDED` decision puts the decisions that depend on it on the frontier. An answer can also add, remove, or reorganize branches.
+8. Start the next round with the DECIDED block from the Format section, then ask the new frontier.
 
 In the round log, record the answer as the user gave it. If the option wording is no longer available, write "option wording not in this file" instead of reconstructing it.
 
-The exploration ends when no open decision remains and every dimension on the coverage list has a decided node. Every branch has been questioned through every Socratic lens, and no assumption is left unchecked. Then write the recap.
+The exploration ends when no open decision remains and every dimension on the coverage list has a `DECIDED` decision. Every branch has been questioned through every Socratic lens, and no assumption is left unchecked. Then write the recap.
 
 ## Format
 
@@ -90,17 +90,17 @@ Recommendation: <recommended decision with a factual explanation>
 <example answer line> · ./docs/decision-map.md
 ```
 
-- In the first round of a session, replace the DECIDED block with `CARRIED FROM THE MAP`: the existing map's decisions this exploration relies on, and any flagged conflicts. Skip the block when there is no existing map.
+- In the first round of a session, replace the DECIDED block with a `CARRIED FROM THE MAP` block. It lists the existing map's decisions this exploration relies on, and any flagged conflicts. Skip the block when there is no existing map.
 - Number questions from 1 each round. Letter the choices (a, b, c) and follow each with its confidence, from 0 to 100, that it is the right decision given what is decided and known.
 - Ask one decision per question. Split a question that needs a choice and a value, or two choices, into separate questions.
 - Offer concrete choices even for open questions. The user may answer outside them.
 - Recommend only a choice scoring above 90. When no choice clears 90, the question is missing something: a fact to research, a dependency to ask first, or the goal or constraint behind it to ask instead.
 - When the decision rests on the user's taste, budget, or curiosity, give no recommendation. Give the facts that decide it, and your lean, labeled as a lean.
-- Base every recommendation on facts from research (see Research). Name a fact's source briefly in the question. Its full citation goes in Part 2 of the map.
+- Base every recommendation on facts from research, as the Research section describes. Name a fact's source briefly in the question. Its full citation goes in Part 2 of the map.
 - Explain each choice as how you would carry it out, as if the user had asked "how would you do it?". State the steps and their consequences.
 - Use a table to compare numbers across choices, such as costs or limits.
 - End each round with an example answer line and the decision map's path.
-- Write idiomatically. Plain, short phrasing beats correct grammar when they conflict.
+- Write idiomatically. Prefer plain, short phrasing to correct grammar when they conflict.
 
 ## Socratic lenses
 
@@ -117,7 +117,7 @@ A branch is explored when every lens has been applied and no new question arises
 
 ## Research
 
-Looking up facts falls to you, never to the user. Ask the user only for the decisions, goals, and constraints they alone hold. When a question needs a fact from files, docs, the web, or data, delegate it to a sub-agent that researches in depth and reports sourced findings. Research it yourself when no sub-agent is available.
+You look up facts, never the user. Ask the user only for the decisions, goals, and constraints they alone hold. When a question needs a fact from files, docs, the web, or data, delegate it to a sub-agent that researches in depth and reports sourced findings. Research it yourself when no sub-agent is available.
 
 - **Start early.** Before the first round, name the areas the idea needs facts on, such as the market, the evidence, regulation, or the platform. Send a researcher on each, in parallel.
 - **Cite precisely.** Cite each fact as author, year and outlet, or as a URL with its date. Mark what you could not confirm as `[unverified]`.
@@ -136,7 +136,7 @@ Don't pause the session to wait for research. Questions that depend on pending f
 When the user cannot decide, for whatever reason, stay on that decision until they can:
 
 - Name what blocks them: a missing fact, unclear consequences, or a question with too many parts.
-- Narrow it: split it into smaller decisions, or drop choices that clash with decided ones.
+- Narrow it. Split it into smaller decisions, or drop choices that clash with decided ones.
 - Make each choice concrete: what would happen if chosen, a real example, the trade-offs side by side.
 - Bring researched, sourced facts and resources.
 - Recommend again, saying what changed.
@@ -163,5 +163,5 @@ If the user disputes a line, set that decision back to `OPEN`, add it to the Ope
 
 Once the user accepts the recap, offer the next steps. Start none without their go-ahead.
 
-1. **Research (optional).** Offer to research the whole decision map in depth with a research skill, if one is available, and to write the findings into Part 2 of the map. The plan can then use those sourced facts.
+1. **Optional research.** Offer to research the whole decision map in depth with a research skill, if one is available, and to write the findings into Part 2 of the map. The plan can then use those sourced facts.
 2. **Planning.** Offer to turn the recap into epics and issues, using the user's own planning skill or an existing one they choose. If the exploration was used on its own, `./docs/decision-map.md` is the document they can plan from.
