@@ -31,11 +31,21 @@ Rules for keeping the map:
 - **Our reading.** Label your own synthesis across sources as "Our reading". It is an inference, not a source claim.
 - **Update at once.** Write each decision as `DECIDED` the moment the user answers, with every field filled.
 
+## Existing map
+
+Before anything else, check for `./docs/decision-map.md`. When it exists, it is the reference for the new exploration. Read it in full before Round 1.
+
+- **Its decisions stand.** A `DECIDED` entry is already answered. Use it as a dependency the way you would use an answer from this session, and never ask it again.
+- **Skip what the map already settles.** Before asking a question, compare your lean or recommendation with what the map decides. When the map's decision matches your lean or recommendation exactly, drop the question and record it in the round log with the answer "carried from the map, <decision ID>". Ask only what the map leaves open or never covers.
+- **Raise a conflict, don't re-ask.** When your recommendation differs from a decided entry, or a new fact weakens it, don't ask the question afresh. Flag the decision, say what differs and why, and offer to reopen it. It stays decided until the user reopens it.
+- **Extend the file, never replace it.** Continue its round numbers and IDs, keep its evidence, and add new decisions, evidence, and round-log rows beside the old ones. Its `OPEN` entries and coverage gaps join the frontier.
+- **Check that it fits.** If the new request explores a different idea from the map's origin, say so and ask whether to extend this map before writing to it.
+
 ## Coverage
 
 A missed decision is the costliest failure, because the plan inherits the gap. Before Round 1, build a **coverage list**: every dimension the idea needs decided. Start from the checklist for the idea's type in [references/coverage.md](references/coverage.md), then add what is specific to this idea. Keep the list in the status part of the map.
 
-- Give every dimension at least one decision node, even one the user never mentioned or that seems obvious.
+- Give every dimension at least one decision node, even one the user never mentioned or that seems obvious. A dimension the existing map already decides is covered.
 - **Complete each pair.** When a decision covers one side of a system, add its counterpart: client and server, frontend and backend, write and read, build and run, launch and operations, success and failure. Deciding the client stack without the server stack is a gap.
 - After each round, check the coverage list against the map. A dimension with no node is a gap: add it to the next frontier.
 - Before the recap, walk the list one last time. The exploration cannot end while any dimension lacks a decided node.
@@ -44,8 +54,8 @@ Every decision needs an answer from the user. "Not needed" or "defer" counts onl
 
 ## Rounds
 
-1. List the frontier.
-2. Ask all of it in one round, in the format below.
+1. List the frontier. Remove any question the existing map already settles (see Existing map).
+2. Ask the rest in one round, in the format below.
 3. Wait for the user. Only their explicit answer decides. Accepting a recommendation counts ("1 yes", "2b").
 4. Read each answer in full, not only its letter.
    - If the letter and the explanation disagree, or the answer's scope is unclear, quote both back and ask again. Never pick for the user.
@@ -80,7 +90,7 @@ Recommendation: <recommended decision with a factual explanation>
 <example answer line> · ./docs/decision-map.md
 ```
 
-- Skip the DECIDED block in Round 1.
+- In the first round of a session, replace the DECIDED block with `CARRIED FROM THE MAP`: the existing map's decisions this exploration relies on, and any flagged conflicts. Skip the block when there is no existing map.
 - Number questions from 1 each round. Letter the choices (a, b, c) and follow each with its confidence, from 0 to 100, that it is the right decision given what is decided and known.
 - Ask one decision per question. Split a question that needs a choice and a value, or two choices, into separate questions.
 - Offer concrete choices even for open questions. The user may answer outside them.
