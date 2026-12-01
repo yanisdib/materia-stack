@@ -68,7 +68,17 @@ Run `node scripts/router.mjs generate --profile <path>` to write files. `generat
 
 Agents in `agents/` cover the routes whose primary is on Claude Code. In the default profile that is scout, web-extractor, web-researcher, web-analyst, implementer, reviewer and architect. Red-team runs by dispatch. Invoke an agent with the Agent tool and `subagent_type` set to its name. Installed as a plugin, the type may carry the plugin prefix (for example `materia-stack:scout`); use the name `/agents` lists.
 
-- A per-invocation `model` (alias: haiku, sonnet, opus) or `effort` overrides the agent file. Claude Code does not clamp them, so the caps in `routes.json` are the lead's job and the doctor's.
+- A per-invocation `model` (alias: haiku, sonnet, opus) or `effort` overrides the agent file. The lead passes both on every call, set from `resolved.json` or the escalation step. Claude Code does not clamp them, so the caps in `routes.json` are the lead's job and the doctor's.
+- Built-in agents (`general-purpose`, `Explore`, `Plan`) and forks inherit the session model. Routed work never goes through them.
+- The Agent tool tells the model to spawn only when asked. The skill's **Every request** section is that request.
+- `scripts/hook.mjs` enforces routing deterministically. `.claude/settings.json` wires it for this repo and `hooks/hooks.json` for the plugin. Events:
+  - `SessionStart` and `PostModelSwitch` record the session model. The hook reads the lead's model from the transcript tail first, then that record. An unknown model counts as `lead_policy.unknown_lead_class`.
+  - `UserPromptSubmit` resets the read budget, turns on inline mode when the prompt holds `lead_policy.inline_marker`, and adds the route table as context.
+  - `PreToolUse` on `Agent` sets `model` and `effort` from `resolved.json`, keeps an override only when the route or the escalation ladder allows it, and clamps it to the model's caps. It denies generic agents, forks and dispatch routes.
+  - `PreToolUse` on the lead's tools, which never fires inside a sub-agent (`agent_id` set), acts on a tool in `lead_policy.tool_routes` when its route's class differs from the lead's: `lead_policy.tool_decisions` sets `ask` (Edit, Write, NotebookEdit, so the user confirms) or the default `deny` (WebSearch, WebFetch). Writes outside the project are allowed. Reads count against `lead_policy.read_budget`, then route to scout.
+  - Every `PreToolUse` verdict appends metadata only (tool, route, decision, lead model) to `decisions.jsonl` in the state directory, to compare runs with `MODEL_ROUTER=off` and on. Prompts and tool input are never logged.
+  - Any hook error fails open with no output. `MODEL_ROUTER=off` turns the hook off.
+- Bash is not routed: the lead needs it for verify commands and `git diff`.
 - Environment overrides silently defeat routing. Unset them: `CLAUDE_CODE_SUBAGENT_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, `CLAUDE_CODE_EFFORT_LEVEL`.
 - The session effort does not apply to subagents on another model, so agent files pin `effort`.
 - Install: `npx skills add` installs skills only. The agents come with the plugin (root `agents/` is the plugin default) or by copying `agents/`.

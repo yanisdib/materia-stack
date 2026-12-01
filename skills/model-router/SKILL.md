@@ -1,22 +1,25 @@
 ---
 name: model-router
-description: Route each request. Answer inline, or delegate to a sub-agent and choose its model, effort, brief and isolation by task nature, with escalation rules, guardrails and fallbacks. Use on every user request before acting, and before delegating work or picking a model for one.
+description: Route each request to the model class its task needs. Delegate to a sub-agent on that model whenever it differs from the session model, and choose its model, effort, brief and isolation, with escalation rules, guardrails and fallbacks. Use on every user request before acting, and before delegating work or picking a model for one.
 ---
 
 Route each delegated task to the cheapest model class that can do it, at the lowest effort that works, with a brief that carries only what it needs. Models are classes: fast, mid and flagship. `routes.json` sets each route's class, effort and tools. The user's profile says which models they can reach.
 
 ## Every request
 
-Run this on each user request before you act:
+You are the lead. You route, brief, verify and synthesize. The work runs on the route's model, not on the model the user picked for the session.
 
-1. Answer inline when the request needs no sub-agent. Questions, single-file edits and anything that fits your context stop here.
-2. Otherwise apply the delegation rule below. If it fails, do the work inline. If it holds, pick the route from the table and write the brief.
+Where the harness runs hooks, `scripts/hook.mjs` enforces routing by action, with `resolved.json`, `catalog.json` and `lead_policy` in `routes.json`. It finds your class from your model. When a lead tool's route has another class, it names the Agent call to make: it denies WebSearch, WebFetch and reads past a per-prompt budget, and asks the user to confirm Edit and Write. Routes: Edit and Write (implementer), WebSearch (web-researcher), WebFetch (web-extractor) and reads past a per-prompt budget (scout). It sets every route agent's `model` and `effort`, and blocks generic agents and forks. Follow its reasons. A prompt holding `#inline` lifts the lead limits for that turn.
 
-The router makes the decision on each request. A request that fails the delegation rule never reaches a sub-agent.
+Without hooks, run this on each request:
 
-## Delegate or inline
+1. Pick the route from the table below. If none fits, answer inline and stop. Examples: a question you can answer from what is already in context, a clarifying question, or a reply about results.
+2. Find your class: look up your model in `catalog.json`. If it is not listed, treat yourself as flagship.
+3. If the route's class differs from yours in either direction, delegate. An Opus lead sends a routine edit to `implementer` on Sonnet and a repo search to `scout` on Haiku. A Sonnet lead sends upfront architecture to `architect` on Opus.
+4. If the classes match, delegate only when the input is large or noisy (web pages, logs, big repos) or the task is a review, which needs a fresh context. Otherwise do it inline: multi-agent runs cost about 15x the tokens of chat.
+5. Write the brief and invoke the agent as **Invoking** says.
 
-Delegate only when the input is large or noisy (web pages, logs, big repos), the output is a bounded summary, patch or findings, or independent review is needed. A single chain that fits in your context is done inline: multi-agent runs cost about 15x the tokens of chat.
+Either way, do not wait for the user to ask for a sub-agent, and do not keep routed work because it looks small: size does not change the class. Lead work stays inline: a few targeted reads to write the brief, running the verify command and `git diff --name-only`, reverting edits outside the allowlist, and the final answer.
 
 ## Routes
 
@@ -35,7 +38,7 @@ A routine ticket with a clear spec goes to `implementer` at medium, never to `ar
 
 ## Brief
 
-Always use a fresh sub-agent through its named agent, never a fork: a fork inherits the whole conversation and ignores tool and model settings. When your harness has no sub-agents, do the work inline and keep the same brief fields as a checklist.
+Always use a fresh sub-agent through its named agent, never a fork: a fork inherits the whole conversation and ignores tool and model settings. When your harness has no sub-agents, say so once, do the work inline and keep the same brief fields as a checklist.
 
 - Web briefs list explicit URLs: `.md`, `llms.txt` or raw docs pages, one hop, no crawling, primary sources over aggregators. Name the facts to find; fast models at low effort skip searches otherwise.
 - Code briefs carry the spec, the git diff, related interfaces and test results only, plus a file allowlist. No conversation history.
@@ -100,6 +103,18 @@ Start at flagship only for upfront architecture, ambiguous specs, and merge-qual
 ## Invoking
 
 Read `resolved.json` in this directory for the default profile. For another profile, run `node scripts/router.mjs resolve` (Node 18 or later, no packages) to get this user's model, effort and fallbacks per route. Use the entry's `harness` and `mode`.
+
+For a route whose step runs on `claude-code`, call the Agent tool with:
+
+- `subagent_type`: the route name, or the plugin-prefixed name that `/agents` lists.
+- `model`: the step's `runtime_id` (`haiku`, `sonnet` or `opus`).
+- `effort`: the step's effort.
+
+Pass `model` and `effort` on every call, even though the agent file sets them. Explicit values keep the sub-agent off the session model, and escalation changes them.
+
+Never run routed work through `general-purpose`, `Explore`, `Plan`, `claude`, a fork or any agent that has no route. They run on the session model. If the route's agent is not installed, say so, point to section 4 of `references/harnesses.md`, and ask the user. Do not swap in a generic agent.
+
+For a step on `dispatch` (red-team in the default profile), follow section 5 of `references/harnesses.md`. Never run it on a native agent.
 
 - Read `references/harnesses.md` for the profile format, per-harness file keys and the dispatch contract.
 - Read `references/evidence.md` to see the source of a rule before changing it.

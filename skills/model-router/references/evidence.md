@@ -13,6 +13,9 @@
 | Cap Sonnet coding at high; Opus high or xhigh; escalate only on the three triggers; Sonnet first-pass review at high or xhigh; red-team read-only with ranked, verified findings | user requirement | 2026-11-29 (the 5% pass-rate figure is the user's, not independently verified) |
 | Pro-native first, OpenRouter only as fallback or for non-Anthropic assignments; implementer never low; scout is Haiku with DeepSeek fallback | user requirement | 2026-11-29 |
 | Fallbacks cross family and keep class | user requirement | 2026-11-29 |
+| The lead delegates whenever the route's class differs from its own, whatever the task's size; it passes `model` and `effort` on every Agent call and never routes work through generic agents or forks | user requirement | 2026-11-30 |
+| Routing is enforced by a deterministic hook rather than by the skill alone | user requirement | 2026-12-01 |
+| `Agent` tool name and input; PreToolUse `updatedInput` replaces the whole input; `agent_id` set inside sub-agents; only SessionStart may carry `model`; PostModelSwitch `to_model`; plugin `hooks/hooks.json` | source | https://code.claude.com/docs/en/hooks.md, read 2026-12-01 |
 | Class tags (fast, mid, flagship) | design choice | By price and OpenRouter positioning |
 | Red-team model must differ in family from the author; scout edit limits (3 files, 150 lines); `sensitive_paths` list; turn caps; output caps | design choice | 2026-11-29 |
 | Copilot custom agent fields (name, description, model list, tools, reasoning-effort, agents) | source | https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference, read 2026-11-29 |
