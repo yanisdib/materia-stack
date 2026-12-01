@@ -12,6 +12,7 @@ Agent skillset for different domains.
 - **commit**: proposes commits in the repo's message style, recommends atomic commits for large or mixed changes, and commits only after you approve or revise each proposal.
 - **evidence**: researches a topic across the web and writes `docs/research.md`, where every claim cites graded sources and carries a verdict, and vetted practitioners' experience is kept apart from research findings. A bundled check verifies the document's citations.
 - **skill-authoring**: checks a skill against the skill authoring best practices, with a bundled checker for the mechanical rules, and rewrites it until it passes.
+- **decision-record**: turns decisions, plans and ADRs into dense implementation specs, each with a feature map, a sequence diagram, exact interfaces and verifiable acceptance criteria, then files them as GitHub issues or GitLab work items, or keeps them under `specs/draft`. Bundled checks validate each spec and order the filing by dependency.
 - **model-router**: routes sub-agent work to a model class and effort by task nature, with escalation rules, guardrails and fallbacks. Profiles map the classes to the models you can reach, on Claude Code, Copilot, Codex, OpenCode, Antigravity or OpenRouter.
 
 ## Agents

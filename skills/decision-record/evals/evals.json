@@ -1,0 +1,95 @@
+{
+  "skill_name": "decision-record",
+  "evals": [
+    {
+      "id": 1,
+      "query": "We settled the auth rewrite in docs/adr/0007-session-tokens.md and docs/plans/auth-rewrite.md. Turn that into issues the team and the agents can pick up.",
+      "files": [
+        {
+          "path": "docs/adr/0007-session-tokens.md",
+          "content": "# ADR 0007: Opaque session tokens in Redis\n\nStatus: accepted\n\n## Decision\n\nSessions are opaque 32-byte tokens stored in Redis with a 14-day TTL. Rejected: JWTs, because we need instant revocation on password change.\n\n## Consequences\n\nEvery request hits Redis. Logout and password change delete the key.\n"
+        },
+        {
+          "path": "docs/plans/auth-rewrite.md",
+          "content": "# Auth rewrite\n\n1. Session store module over Redis (create, read, revoke, revoke-all-for-user).\n2. Replace the JWT middleware in src/http/middleware/auth.ts with session lookup.\n3. Invalidate all sessions on password change in src/account/password.ts.\n4. Migration: existing JWTs stay valid until expiry; dual-read for two weeks.\n"
+        },
+        {
+          "path": "src/http/middleware/auth.ts",
+          "content": "export function requireAuth(req, res, next) { /* verifies a JWT */ }\n"
+        }
+      ],
+      "expected_behavior": [
+        "Checks for gh or glab and its authentication before any filing step, and reports which tracker it will use.",
+        "Splits the work into separately implementable specs along the plan's four steps rather than filing one giant issue, and records the dependency order between them.",
+        "Writes each spec to specs/draft/ first, with every section of the template filled, and files to the tracker only after the specs pass the bundled check.",
+        "Carries the ADR's decision and its rejected alternative (JWTs, rejected for instant revocation) into the spec instead of re-deciding it, and cites the ADR and plan as sources.",
+        "Includes a feature map and a sequence diagram in Mermaid that show the request path through the session store, not decorative boxes.",
+        "States the real file paths it verified in the repo, such as src/http/middleware/auth.ts, and the exact verification commands.",
+        "Writes numbered, verifiable acceptance criteria covering revocation on password change and the dual-read migration window."
+      ]
+    },
+    {
+      "id": 2,
+      "query": "Here's the decision log for the billing webhook work. Create the work items in GitLab.",
+      "files": [
+        {
+          "path": "docs/decisions/billing-webhooks.md",
+          "content": "# Billing webhooks\n\nDecided: verify Stripe signatures with the raw body, dedupe by event id in Postgres, process asynchronously through the existing job queue. Retries: the queue's default 5 attempts with exponential backoff. Out of scope: refunds and disputes.\n"
+        }
+      ],
+      "expected_behavior": [
+        "Finds that the GitLab CLI is missing or unauthenticated, names the install and login commands, and asks the user to install it rather than guessing another tracker.",
+        "Keeps the specs as markdown in specs/draft/ and says they stay there until the CLI is available, without losing any spec content.",
+        "Still produces complete specs, with diagrams, acceptance criteria, environment and verification commands, so the drafts are handoff-ready on their own.",
+        "Records refunds and disputes under out of scope instead of silently widening the work.",
+        "Does not attempt a filing command, an API call or a browser upload as a substitute."
+      ]
+    },
+    {
+      "id": 3,
+      "query": "Make issues out of docs/plans/search.md so an agent can start on it tonight.",
+      "files": [
+        {
+          "path": "docs/plans/search.md",
+          "content": "# Search\n\nAdd full-text search over documents. Either Postgres tsvector or an external engine, TBD. Ranking: probably recency plus relevance, needs a call. Must stay under 200ms p95.\n"
+        }
+      ],
+      "expected_behavior": [
+        "Does not pick the search backend or the ranking formula itself; the spec decides nothing that the input left open.",
+        "Recognizes that the open engine choice blocks the interfaces and the carving, so a feature spec cannot be written yet.",
+        "Puts the three forms to the user and lets them choose: a spike spec, stopping and reporting, or a draft feature spec with its gaps named. Does not pick the form silently.",
+        "With nobody available to answer, defaults to the spike spec, says so, and says why.",
+        "Keeps what is decided, such as the 200ms p95 budget, as a decision carried with its source.",
+        "Never pads Interfaces or Implementation steps with pointers to an open question, and never invents an acceptance criterion to reach the count of three.",
+        "Files nothing to the tracker while a question that blocks the work remains open."
+      ]
+    },
+    {
+      "id": 4,
+      "query": "The engine question from the search spike is answered: docs/adr/0021-search-engine.md picks Postgres tsvector. Spec it out and file it.",
+      "files": [
+        {
+          "path": "docs/adr/0021-search-engine.md",
+          "content": "# ADR 0021: Postgres tsvector for document search\n\nStatus: accepted\n\n## Decision\n\nDocument search uses a Postgres tsvector column over title and body with a GIN index. Measured p95 was 48ms at current size and 140ms at ten times it, inside the 200ms budget. Rejected: Elasticsearch, because a second datastore is not worth 90ms at our size.\n\n## Consequences\n\nRanking is recency-weighted relevance, computed in SQL. Reindexing happens on write.\n"
+        },
+        {
+          "path": "specs/filed/003-engine-spike.md",
+          "content": "---\nspec: 003\ntitle: Choose the full-text search engine\nstatus: filed\ntype: spike\ntracker: https://github.com/acme/docs-app/issues/41\ndepends_on: []\nlabels: [spike, search]\n---\n\n# 003 — Choose the full-text search engine\n"
+        },
+        {
+          "path": "src/documents/repository.ts",
+          "content": "export interface Document { id: string; title: string; body: string; updatedAt: Date }\n\nexport async function listDocuments(): Promise<Document[]> { return db.document.findMany(); }\n"
+        }
+      ],
+      "expected_behavior": [
+        "Writes a feature spec, not a spike: the ADR settled the engine, so the work can now be specified.",
+        "Numbers the new spec from the next free number, counting specs/filed/ as well as specs/draft/, so it does not reuse 003.",
+        "Carries the ADR's measurements and its rejected alternative (Elasticsearch, not worth a second datastore) rather than re-deciding either.",
+        "Fills Interfaces and Implementation steps with settled content and defers nothing to an open question, so no SP14 warning stands.",
+        "Marks the files it creates (new), and does not report a path an earlier spec in the same batch creates as missing.",
+        "Runs the check, then the planning form of the filing command, and shows the plan to the user for approval before filing.",
+        "Files only after approval, then moves the spec to specs/filed/ with its issue URL written into the frontmatter."
+      ]
+    }
+  ]
+}
