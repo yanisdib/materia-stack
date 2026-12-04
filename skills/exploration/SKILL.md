@@ -44,10 +44,13 @@ Before anything else, check for `./docs/decision-map.md`. When it exists, it is 
 
 ## Coverage
 
-A missed decision is the costliest failure, because the plan is then built without it. Before Round 1, build a **coverage list** of every dimension the idea needs decided. Start from the checklist for the idea's type in [references/coverage.md](references/coverage.md), then add what is specific to this idea. Keep the list in the status part of the map.
+A missed decision is the costliest failure, because the plan is then built without it. Before Round 1, build a **coverage list** of every layer and topic the idea needs decided. Start from the checklist for the idea's type in [references/coverage.md](references/coverage.md), then add what is specific to this idea. Keep the list in the status part of the map.
 
+- **Name every layer.** Break the request into its layers and sides before asking anything. For software, that means at least the frontend, the backend, the infrastructure, the data, and how they connect, plus security, quality, operations, and cost. A plan that decides only the layer the user talked about is incomplete.
+- **Explore each layer as its own branch.** Apply every Socratic lens to it. One choice can span several layers, such as a hosted backend platform, but each layer still needs its own decisions on how it is built, run, secured, and paid for.
 - Give every dimension at least one decision, even one the user never mentioned or that seems obvious. A dimension the existing map already decides is covered.
-- **Complete each pair.** When a decision covers one side of a system, add its counterpart: client and server, frontend and backend, write and read, build and run, launch and operations, success and failure. Deciding the client stack without the server stack is a gap.
+- **Complete each pair.** When a decision covers one side of a system, add its counterpart: client and server, frontend and backend, app and infrastructure, write and read, build and run, launch and operations, success and failure. Deciding the client stack without the server stack is a gap.
+- **Show the list.** Show the coverage list in Round 1 and ask the user, as one of the round's questions, whether a layer or topic is missing.
 - After each round, check the coverage list against the map. A dimension with no decision is a gap. Add it to the next frontier.
 - Before the recap, check the list one last time. The exploration cannot end while any dimension lacks a `DECIDED` decision.
 

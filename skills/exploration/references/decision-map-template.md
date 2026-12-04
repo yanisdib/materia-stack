@@ -19,10 +19,11 @@ Write the map to `./docs/decision-map.md` with this layout. Replace the angle-br
 
 ### Coverage
 
-| Dimension | Decision IDs | State |
-| --------- | ------------ | ----- |
-| Client | B0 | decided |
-| Server | B1, B2 | open |
+| Layer or dimension | Decision IDs | State |
+| ------------------ | ------------ | ----- |
+| Frontend (client) | B0 | decided |
+| Backend (server) | B1, B2 | open |
+| Infrastructure | none yet | gap |
 
 ## Part 1: Decisions
 
