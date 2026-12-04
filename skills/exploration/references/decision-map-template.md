@@ -13,9 +13,9 @@ Write the map to `./docs/decision-map.md` with this layout. Replace the angle-br
 
 ### Open
 
-| ID | What is needed | Why it is open | Blocked by |
-| -- | -------------- | -------------- | ---------- |
-| B2 | Server framework | Waits on hosting choice | B1 |
+| ID | Question, in full | Why it is open | Blocked by |
+| -- | ----------------- | -------------- | ---------- |
+| B2 | Which framework will the backend API use, now that the mobile app is React Native with Expo? | Waits on the server stack | B1 |
 
 ### Coverage
 
@@ -30,6 +30,7 @@ Write the map to `./docs/decision-map.md` with this layout. Replace the angle-br
 
 #### B0 Client stack: DECIDED
 
+- **Question:** Which framework should the mobile app use, given that v1 targets both iOS and Android with one developer?
 - **Decision:** React Native with Expo, iOS and Android from one codebase.
 - **What it means:** One TypeScript codebase. Native modules only through Expo config plugins. Rules out a web-first build for v1.
 - **Depends on:** A1. **Unblocks:** B1, G8.
@@ -37,6 +38,7 @@ Write the map to `./docs/decision-map.md` with this layout. Replace the angle-br
 
 #### B1 Server stack: OPEN
 
+- **Question:** What language and runtime should the backend use to serve the React Native app's API, sync, and background jobs?
 - **Decision:** not yet decided.
 - **What it means:** asked in Round 2.
 - **Depends on:** B0. **Unblocks:** B2, D1.
@@ -60,8 +62,8 @@ Write the map to `./docs/decision-map.md` with this layout. Replace the angle-br
 
 ### Round 1
 
-| Question | ID | Answer |
-| -------- | -- | ------ |
-| 1 | A1 | b: <option wording> |
-| 2 | B0 | a, but only for mobile (option wording not in this file) |
+| # | ID | Question, in full | Answer |
+| - | -- | ----------------- | ------ |
+| 1 | A1 | <the question as asked> | b: <option wording> |
+| 2 | B0 | Which framework should the mobile app use, given that v1 targets both iOS and Android with one developer? | a, but only for mobile (option wording not in this file) |
 ````

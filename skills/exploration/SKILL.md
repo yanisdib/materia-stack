@@ -13,8 +13,9 @@ A decision is **decided** once the user explicitly chooses. The **frontier** is 
 
 Write the map to `./docs/decision-map.md`. Use exactly that name, in the `docs` folder at the project root. Create the folder if it is missing. If you're not in the repository the idea belongs to, say so before creating the file. Follow the layout in [references/decision-map-template.md](references/decision-map-template.md). The file has four parts, each with one job:
 
-- **Status, at the top.** The recap, the current round and its frontier, and the **Open** list: every decision or check still needing a call, with the reason and the blocking condition if any. A session that loses its context must be able to resume from this part alone.
+- **Status, at the top.** The recap, the current round and its frontier, and the **Open** list: every decision or check still needing a call, written as its full question, with the reason and the blocking condition if any. A session that loses its context must be able to resume from this part alone.
 - **Part 1, Decisions.** Grouped by the round and frontier in which each was asked. Every decision is a full entry with its state shown, `DECIDED` or `OPEN`, and these fields:
+  - **Question**: the question as asked, in full, so the entry reads on its own.
   - **Decision**: the choice, with any detail the user added.
   - **What it means**: how it will be carried out, and what it rules out.
   - **Depends on / Unblocks**: decision IDs.
@@ -60,7 +61,7 @@ Every decision needs an answer from the user. "Not needed" or "defer" counts onl
 4. Read each answer in full, not only its letter.
    - If the letter and the explanation disagree, or the answer's scope is unclear, quote both back and ask again. Never pick for the user.
    - A changed choice, such as "a, but…", is a new choice. Write it out and confirm it, or open a follow-up.
-5. Keep the round open until every question in it is decided. Re-ask the open ones under the same round number, and guide the user through any they cannot decide, as the Guiding section describes.
+5. Keep the round open until every question in it is decided. Re-ask the open ones under the same round number, each written out in full again, and guide the user through any they cannot decide, as the Guiding section describes.
 6. Check what each answer implies. Ask:
    - What does it newly require?
    - What does it rule out?
@@ -79,17 +80,24 @@ The exploration ends when no open decision remains and every dimension on the co
 
 ```
 DECIDED IN ROUND <previous-round-number>
-- <ID> <title>: DECIDED <the choice>. <what it means, in one line>
+- <ID> <title>: DECIDED <the choice, in words>. <what it means, in one line>
 
 ROUND <round-number>
 Frontier: <decision IDs asked this round>
 
-1. <ID> <question-title>: <body with multiple decision choices> (<confidence score next to each suggestion>)
+1. <ID> <question-title>
+<Context: what is being decided, the decided choices it rests on, in words, and why it matters now.>
+<The question, as one full sentence that makes sense on its own.>
+a. <choice, as how you would carry it out> (<confidence>)
+b. <choice, as how you would carry it out> (<confidence>)
 Recommendation: <recommended decision with a factual explanation>
 
 <example answer line> · ./docs/decision-map.md
 ```
 
+- **Standalone questions.** Write every question so it makes sense read alone, as if the user had never seen the earlier rounds. Name the thing being decided, the layer it belongs to, the earlier decisions it rests on, and why it matters now. State each choice in full.
+- This holds for every question: first asks, re-asks, follow-ups, reopened decisions, questions added from research, and later passes over the Open list. Never point to a question by its number, ID, or title alone, as in "Q3 again", "same as B1", or "the hosting one". An ID goes beside the sentence, never in place of it.
+- Write decided choices in words too. A reader can't tell what "B1: DECIDED b" chose without the original question. "B1 Server stack: DECIDED Node.js with Fastify on Fly.io" says it.
 - In the first round of a session, replace the DECIDED block with a `CARRIED FROM THE MAP` block. It lists the existing map's decisions this exploration relies on, and any flagged conflicts. Skip the block when there is no existing map.
 - Number questions from 1 each round. Letter the choices (a, b, c) and follow each with its confidence, from 0 to 100, that it is the right decision given what is decided and known.
 - Ask one decision per question. Split a question that needs a choice and a value, or two choices, into separate questions.
