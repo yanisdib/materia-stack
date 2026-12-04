@@ -59,6 +59,30 @@ As a Claude Code plugin:
 /plugin install materia-stack@materia-stack
 ```
 
+As a Codex plugin:
+
+```sh
+codex plugin marketplace add yanisdib/materia-stack
+```
+
+Then install it from the Plugins directory.
+
+As a Copilot CLI plugin:
+
+```sh
+copilot plugin install yanisdib/materia-stack
+```
+
+As an Antigravity plugin:
+
+```sh
+agy plugin install https://github.com/yanisdib/materia-stack
+```
+
+Each harness reads its own manifest (`.codex-plugin/`, `.github/plugin/`, `.antigravity-plugin/`) and enables the model-router hook. OpenCode has no manifest: wire it with `router.mjs generate`.
+
+Outside Claude Code the hook only acts on routes native to that harness. Give it a profile that lists that harness's models: `skills/model-router/profile.local.json` in the install, or env `MODEL_ROUTER_PROFILE`. With the default profile it stays mostly silent.
+
 ## Layout
 
 Skills live in `skills/<name>/SKILL.md`, where the `skills` CLI and Claude Code plugins look by default. `.agents/skills` is a symlink to `skills/`, so agents that read the agent-neutral location find the same files when you work in this repo. `.claude/skills/<name>` is a symlink to each skill for Claude Code. Agents live in `agents/` (the plugin default), with `.claude/agents/<name>.md` symlinks.

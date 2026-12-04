@@ -107,6 +107,19 @@ Adapter capabilities (`caps`) make the policy degrade by itself:
 
 A route is native on the hook's harness when its primary or one of its fallbacks runs there; the first such entry (primary first) is the one named in route lines and delegate hints. A route whose primary is on dispatch and has no native entry keeps its dispatch pointer, and its agent calls are denied. A route that lives on another harness is left out of the route lines, its agent calls and tool rules produce no verdict, and generic agents are only denied when at least one route is native. The lead model comes from the payload when it has one, then the model recorded at session start, then env `MODEL_ROUTER_LEAD_MODEL`, then the profile's `lead_model`, then `lead_policy.unknown_lead_class`. Sub-agent detection uses the payload when it knows. When it does not, a running agent that is a route name, or an event model that differs from the one recorded at session start, counts as a sub-agent and skips the lead rules (a model switch mid-session trips this too; it only skips the lead rules). Agent rules apply everywhere. Any hook error fails open with no output. `MODEL_ROUTER=off` turns the hook off. State files are keyed by harness and session id (a session id with other characters than letters, digits, `_` and `-` is hashed; without one, a hash of the cwd). Every pre-tool verdict appends metadata only (tool, route when it is a known route name else `other`, decision, lead model, intent) to `decisions.jsonl` in the state directory.
 
+### Plugin packaging
+
+Each harness has its own manifest directory, and there is no root `plugin.json`, so no harness reads another's hook format.
+
+| Harness | Manifest | Hook file | Command |
+|---|---|---|---|
+| Claude Code | `.claude-plugin/plugin.json` | `hooks/hooks.json` (default) | `${CLAUDE_PLUGIN_ROOT}/...` |
+| Codex | `.codex-plugin/plugin.json` | `hooks/codex.json`, set in `extensions["com.openai"].hooks` | `${PLUGIN_ROOT}/...` |
+| Copilot CLI | `.github/plugin/plugin.json` (`hooks`, `skills`) | `hooks/copilot.json` | `${PLUGIN_ROOT}/...` (bash), `$env:PLUGIN_ROOT/...` (powershell) |
+| Antigravity | `.antigravity-plugin/plugin.json` | root `hooks.json` | `node ./skills/...`, run from the plugin root |
+
+Codex also reads `.claude-plugin/marketplace.json`, so there is no separate marketplace file. The Codex override is needed because its default is `hooks/hooks.json`, which runs `--harness claude-code`. Copilot's legacy search also finds a root `hooks.json`, so its manifest names `hooks` explicitly. Root `agents/` are Claude-format and not listed for Copilot. All manifests carry the same version; the doctor (W03) checks it and the hook paths. Not verified: `PLUGIN_ROOT` in Copilot hook commands (documented for MCP and LSP only), the Antigravity manifest fields (`author` omitted) and the root `hooks.json` location, and the form of the Codex hooks override.
+
 ### Claude Code on Pro
 
 Agents in `agents/` cover the routes whose primary is on Claude Code. In the default profile that is scout, web-extractor, web-researcher, web-analyst, implementer, reviewer and architect. Red-team runs by dispatch. Invoke an agent with the Agent tool and `subagent_type` set to its name. Installed as a plugin, the type may carry the plugin prefix (for example `materia-stack:scout`); use the name `/agents` lists.

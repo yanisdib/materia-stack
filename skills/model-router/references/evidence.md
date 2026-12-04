@@ -37,3 +37,7 @@
 | OpenCode server plugins: `ctx.<domain>.hook(name, cb)`; tool `execute.before`; permission `evaluate` with writable `effect` and `message`; model, agent and session on hook payloads | source | https://opencode.ai/docs/build/plugins/server, read 2026-12-04, via a summary |
 | OpenCode agents and built-in subagents (`general`, `explore`) | source | https://opencode.ai/docs/agents/, read 2026-12-04, via a summary |
 | Hook is harness-agnostic: neutral core with per-harness adapters; built from docs without recorded payloads | user decision | 2026-12-04 |
+| Codex plugins: `.codex-plugin/plugin.json`, hooks override under `extensions["com.openai"]` | source | https://developers.openai.com/codex/plugins/build.md, read 2026-12-04, via a summary |
+| Copilot CLI plugins: manifest search order, `skills` and `hooks` keys | source | https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference, read 2026-12-04, via a summary |
+| Antigravity plugin manifest: `.antigravity-plugin/plugin.json`, allowed fields | source | https://antigravity.google/docs/build-plugins.md, read 2026-12-04, via a summary |
+| Antigravity plugins: root `hooks.json`, hook commands run from the plugin root | source | https://antigravity.google/docs/plugins.md, read 2026-12-04, via a summary |

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/skills/model-router/scripts/hook.mjs\" --harness copilot --event sessionStart",
+        "powershell": "node \"$env:PLUGIN_ROOT/skills/model-router/scripts/hook.mjs\" --harness copilot --event sessionStart",
+        "timeoutSec": 5
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/skills/model-router/scripts/hook.mjs\" --harness copilot --event userPromptSubmitted",
+        "powershell": "node \"$env:PLUGIN_ROOT/skills/model-router/scripts/hook.mjs\" --harness copilot --event userPromptSubmitted",
+        "timeoutSec": 5
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/skills/model-router/scripts/hook.mjs\" --harness copilot --event preToolUse",
+        "powershell": "node \"$env:PLUGIN_ROOT/skills/model-router/scripts/hook.mjs\" --harness copilot --event preToolUse",
+        "timeoutSec": 5
+      }
+    ],
+    "subagentStart": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/skills/model-router/scripts/hook.mjs\" --harness copilot --event subagentStart",
+        "powershell": "node \"$env:PLUGIN_ROOT/skills/model-router/scripts/hook.mjs\" --harness copilot --event subagentStart",
+        "timeoutSec": 5
+      }
+    ],
+    "subagentStop": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/skills/model-router/scripts/hook.mjs\" --harness copilot --event subagentStop",
+        "powershell": "node \"$env:PLUGIN_ROOT/skills/model-router/scripts/hook.mjs\" --harness copilot --event subagentStop",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

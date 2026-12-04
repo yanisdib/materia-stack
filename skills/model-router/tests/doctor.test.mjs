@@ -206,6 +206,29 @@ test("W02, W03 and W04 in a temp repo, and a clean repo passes every check", () 
     assert.deepEqual(wiring().map((f) => f.id), ["W03"]);
     fs.writeFileSync(manifest, JSON.stringify({ version: "0.1.0" }));
 
+    const codex = path.join(root, ".codex-plugin", "plugin.json");
+    const copilot = path.join(root, ".github", "plugin", "plugin.json");
+    const agy = path.join(root, ".antigravity-plugin", "plugin.json");
+    for (const f of [codex, copilot, agy]) fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.mkdirSync(path.join(root, "hooks"));
+    fs.writeFileSync(path.join(root, "hooks", "codex.json"), "{}");
+    fs.writeFileSync(path.join(root, "hooks", "copilot.json"), "{}");
+    fs.writeFileSync(codex, JSON.stringify({ version: "0.1.0", extensions: { "com.openai": { hooks: "./hooks/codex.json" } } }));
+    fs.writeFileSync(copilot, JSON.stringify({ version: "0.1.0", hooks: "./hooks/copilot.json" }));
+    fs.writeFileSync(agy, JSON.stringify({ version: "0.1.0" }));
+    assert.deepEqual(wiring(), []);
+    fs.writeFileSync(agy, JSON.stringify({ version: "0.2.0" }));
+    assert.match(wiring()[0].message, /differs from/);
+    fs.writeFileSync(agy, JSON.stringify({ version: "0.1.0" }));
+    fs.writeFileSync(copilot, JSON.stringify({ version: "0.1.0", hooks: "./hooks/none.json" }));
+    assert.match(wiring()[0].message, /hooks path/);
+    fs.writeFileSync(copilot, JSON.stringify({ version: "0.1.0", hooks: "./hooks/copilot.json" }));
+    fs.writeFileSync(codex, JSON.stringify({ version: "0.1.0", extensions: { "com.openai": { hooks: "./hooks/none.json" } } }));
+    assert.deepEqual(wiring().map((f) => f.id), ["W03"]);
+    fs.writeFileSync(codex, "{");
+    assert.deepEqual(wiring().map((f) => f.id), ["W03"]);
+    for (const f of [codex, copilot, agy]) fs.rmSync(f);
+
     fs.writeFileSync(path.join(root, "agents", "stray.md"), "---\nname: stray\n---\n");
     assert.deepEqual(wiring().map((f) => [f.id, f.level]), [["W04", "WARN"]]);
   } finally {

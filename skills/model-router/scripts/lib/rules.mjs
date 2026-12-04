@@ -384,6 +384,26 @@ export function checkWiring({ routes, resolved, root, skDir = SK_DIR }) {
   } catch (e) {
     out.push(finding("ERROR", "W03", `plugin.json unreadable: ${e.message}`));
   }
+  let claudeVersion;
+  try { claudeVersion = readJson(path.join(root, ".claude-plugin", "plugin.json")).version; } catch { /* reported above */ }
+  const others = [
+    [".codex-plugin/plugin.json", (p) => p.extensions?.["com.openai"]?.hooks],
+    [".github/plugin/plugin.json", (p) => p.hooks],
+    [".antigravity-plugin/plugin.json", () => undefined],
+  ];
+  for (const [rel, hooksOf] of others) {
+    const file = path.join(root, rel);
+    if (!fs.existsSync(file)) continue;
+    try {
+      const p = readJson(file);
+      if (typeof p.version !== "string" || !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/.test(p.version)) out.push(finding("ERROR", "W03", `${rel} version is not semver`));
+      else if (p.version !== claudeVersion) out.push(finding("ERROR", "W03", `${rel} version ${p.version} differs from .claude-plugin/plugin.json version ${claudeVersion}`));
+      const hp = hooksOf(p);
+      if (hp !== undefined && (typeof hp !== "string" || !fs.existsSync(path.resolve(root, hp)))) out.push(finding("ERROR", "W03", `${rel} hooks path ${JSON.stringify(hp)} does not exist`));
+    } catch (e) {
+      out.push(finding("ERROR", "W03", `${rel} unreadable: ${e.message}`));
+    }
+  }
   const owned = new Set(Object.entries(routes.routes).filter(([, r]) => r.prompt).map(([n]) => n));
   try {
     for (const f of fs.readdirSync(path.join(root, "agents"))) {

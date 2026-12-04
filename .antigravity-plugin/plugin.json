@@ -1,0 +1,7 @@
+{
+  "name": "materia-stack",
+  "displayName": "Materia Stack",
+  "description": "Agent skillset for different domains.",
+  "version": "0.3.0",
+  "repository": "https://github.com/yanisdib/materia-stack"
+}

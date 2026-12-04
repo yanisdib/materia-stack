@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./skills/model-router/scripts/hook.mjs --harness antigravity",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "node ./skills/model-router/scripts/hook.mjs --harness antigravity",
+        "timeout": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "materia-stack",
+  "version": "0.3.0",
+  "description": "Agent skillset for different domains.",
+  "author": {
+    "name": "Yanis Dib"
+  },
+  "repository": "https://github.com/yanisdib/materia-stack",
+  "license": "MIT",
+  "keywords": ["skills", "agents", "exploration", "commit", "git", "model-router", "subagents", "skill-authoring", "evidence", "research"],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/codex.json"
+    }
+  }
+}
