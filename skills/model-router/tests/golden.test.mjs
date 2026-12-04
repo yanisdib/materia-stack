@@ -16,7 +16,7 @@ const routes = readJson("routes.json");
 const PROFILES = ["copilot-pro", "chatgpt-codex", "antigravity-openrouter", "opencode-mixed"];
 
 const listFiles = (dir, base = dir) =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listFiles(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name))])).sort();
+  fs.readdirSync(dir, { withFileTypes: true }).filter((e) => !e.isSymbolicLink()).flatMap((e) => (e.isDirectory() ? listFiles(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name))])).sort();
 
 for (const name of PROFILES) {
   test(`golden output for ${name}`, () => {
@@ -26,10 +26,16 @@ for (const name of PROFILES) {
     const fixture = path.join(SK, "tests", "fixtures", name);
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "router-golden-"));
     try {
-      generate({ routes, profile, resolved, root: out, skDir: SK });
+      // The wiring commands hold the skill path relative to the root. A symlink at skills/model-router
+      // keeps the fixtures independent of where this checkout lives.
+      fs.mkdirSync(path.join(out, "skills"));
+      const skill = path.join(out, "skills", "model-router");
+      fs.symlinkSync(SK, skill);
+      generate({ routes, profile, resolved, root: out, skDir: skill });
       if (process.env.UPDATE_FIXTURES === "1") {
         fs.rmSync(fixture, { recursive: true, force: true });
         fs.cpSync(out, fixture, { recursive: true });
+        fs.rmSync(path.join(fixture, "skills"), { recursive: true, force: true }); // the symlink, not output
       }
       const got = listFiles(out);
       assert.ok(got.length > 0);

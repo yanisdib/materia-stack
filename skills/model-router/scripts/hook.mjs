@@ -1,28 +1,25 @@
 #!/usr/bin/env node
-// Claude Code hook entry: stdin JSON in, hook JSON out. Always exits 0 and fails open.
+// Harness hook entry: stdin JSON in, hook JSON out. Always exits 0 and fails open.
+// Usage: hook.mjs [--harness <id>] [--event <name>]. Without --harness the harness is detected from the
+// input. --event names the event for payloads that carry none (Copilot).
 import fs from "node:fs";
-import { loadAll, selectProfilePath, isDefaultProfile, readJson, SK_DIR } from "./lib/load.mjs";
-import { guard } from "./lib/rules.mjs";
-import { decide, loadState, saveState, modelFromTranscript, logDecision } from "./lib/hook.mjs";
-import path from "node:path";
+import { loadContext, handle } from "./lib/run.mjs";
+import { adapters, detect } from "./lib/harness/index.mjs";
 
 async function main() {
   const env = process.env;
   if (env.MODEL_ROUTER === "off") return;
   const input = JSON.parse(fs.readFileSync(0, "utf8"));
   if (!input || typeof input !== "object") return;
-  const profilePath = selectProfilePath({ env });
-  const data = loadAll({ profilePath });
-  const resolved = isDefaultProfile(profilePath)
-    ? readJson(path.join(SK_DIR, "resolved.json"))
-    : guard({ catalog: data.catalog, routes: data.routes, profile: data.profile, skDir: SK_DIR }).resolved;
-  if (!resolved) return;
-  const state = loadState(env, input.session_id);
-  const before = JSON.stringify(state);
-  const leadModel = modelFromTranscript(input.transcript_path) ?? state.model ?? null;
-  const out = decide({ input, env, resolved, routes: data.routes, catalog: data.catalog, state, leadModel });
-  if (JSON.stringify(state) !== before) saveState(env, input.session_id, state);
-  logDecision(env, input, out, leadModel);
+  const at = process.argv.indexOf("--harness");
+  const id = at >= 0 ? process.argv[at + 1] : detect(input);
+  const adapter = id ? adapters[id] : null;
+  const ev = process.argv.indexOf("--event");
+  const eventHint = ev >= 0 ? (process.argv[ev + 1] ?? null) : null;
+  if (!adapter) return;
+  const ctx = loadContext(env);
+  if (!ctx) return;
+  const out = handle({ adapter, input, env, eventHint, ...ctx });
   if (out) process.stdout.write(JSON.stringify(out));
 }
 

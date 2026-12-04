@@ -6,7 +6,7 @@ import { resolve, candidates } from "./resolve.mjs";
 import { ADAPTERS, HARNESSES } from "./adapters/index.mjs";
 import { MODELS as ANTIGRAVITY_MODELS } from "./adapters/antigravity.mjs";
 import { impliedTools, WRITE_TOOLS } from "./adapters/common.mjs";
-import { planFiles, driftOf, staleFiles } from "./generate.mjs";
+import { planFiles, planWiring, fileStatus, driftOf, staleFiles } from "./generate.mjs";
 import { runOnline } from "./online.mjs";
 
 const CLASSES = ["fast", "mid", "flagship"];
@@ -92,6 +92,7 @@ export function checkSchema({ catalog, routes, profile, skDir = SK_DIR }) {
       }
       if ("allow_max" in r && typeof r.allow_max !== "boolean") bad(`route ${n}: allow_max must be a boolean`);
     }
+    if (isObj(routes.lead_policy) && "ask_fallback" in routes.lead_policy && !["allow", "deny"].includes(routes.lead_policy.ask_fallback)) bad("lead_policy: ask_fallback must be allow or deny");
     const e = routes.escalation;
     if (!isObj(e)) bad("routes: escalation must be an object");
     else {
@@ -118,6 +119,7 @@ export function checkSchema({ catalog, routes, profile, skDir = SK_DIR }) {
     if (!isStr(profile.name)) bad("profile: name must be a string");
     if (!HARNESSES.includes(profile.lead_harness)) bad(`profile: lead_harness must be one of ${HARNESSES.join(", ")}`);
     if ("billing_order" in profile && !(isStrArr(profile.billing_order) && subset(profile.billing_order, BILLING))) bad("profile: billing_order must list allowance, credits, metered");
+    if ("lead_model" in profile && !(isStr(profile.lead_model) && profile.lead_model)) bad("profile: lead_model must be a non-empty string");
     if (typeof profile.runtime_ids_verified !== "boolean") bad("profile: runtime_ids_verified must be a boolean");
     if (!Array.isArray(profile.backends) || !profile.backends.length) bad("profile: backends must be a non-empty array");
     const ids = new Set();
@@ -355,9 +357,17 @@ function checkLink(root, link, target) {
   return null;
 }
 
-// W02 symlinks, W03 plugin manifest, W04 stray agent files. W01 is covered by G01.
-export function checkWiring({ routes, resolved, root }) {
+// W02 symlinks, W03 plugin manifest, W04 stray agent files, W06 hook wiring of the other harnesses.
+// W01 is covered by G01.
+export function checkWiring({ routes, resolved, root, skDir = SK_DIR }) {
   const out = [];
+  for (const f of planWiring({ routes, resolved, root, skDir })) {
+    if (f.needs && !fs.existsSync(path.resolve(root, f.needs))) out.push(finding("WARN", "W06", `${f.path} runs ${f.needs}, which does not exist relative to the project root ${root} (hooks run from the project root)`));
+    const st = fileStatus(f, root);
+    if (st === "missing") out.push(finding("WARN", "W06", `${f.path} is missing, so the hook does not enforce routing there (run generate)`));
+    else if (st === "differs") out.push(finding("WARN", "W06", `${f.path} differs from the generated hook wiring (run generate)`));
+    else if (st === "foreign") out.push(finding("WARN", "W06", `${f.path} holds hooks not written by model-router; add the hook by hand: ${f.command}`));
+  }
   const names = Object.entries(resolved.routes).filter(([n, r]) => r.primary?.harness === "claude-code" && routes.routes[n].prompt).map(([n]) => n);
   if (names.length) {
     for (const n of names) out.push(checkLink(root, path.join(root, ".claude", "agents", `${n}.md`), path.join(root, "agents", `${n}.md`)));
@@ -434,7 +444,7 @@ export function runChecks({ catalog, routes, profile, skDir = SK_DIR, root = nul
   const { resolved, findings } = guard({ catalog, routes, profile, skDir });
   if (!resolved) return findings;
   const out = [...safe("resolution", () => checkResolution(resolved)), ...findings];
-  if (root) out.push(...safe("wiring", () => checkWiring({ routes, resolved, root })), ...safe("drift", () => checkDrift({ catalog, routes, skDir, root })), ...safe("stale files", () => checkStale({ routes, profile, resolved, root, skDir })));
+  if (root) out.push(...safe("wiring", () => checkWiring({ routes, resolved, root, skDir })), ...safe("drift", () => checkDrift({ catalog, routes, skDir, root })), ...safe("stale files", () => checkStale({ routes, profile, resolved, root, skDir })));
   else out.push(finding("INFO", "W02", "wiring and drift checks skipped (no repo root)"));
   out.push(...checkEnv(env), ...checkProfile(profile));
   return out;

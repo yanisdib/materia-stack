@@ -30,3 +30,10 @@
 | Pins override the ranking per route and are validated, never silently fixed | design choice | 2026-11-29 |
 | Red-team renders with no tools where the harness allows it; Claude Code and Codex cannot, so they warn | design choice | 2026-11-29 |
 | `prefer_families` and per-route `route_prefs` order candidates after billing and before price | user decision | 2026-11-29 |
+| Codex hooks: `.codex/hooks.json` or `[hooks]`, events SessionStart, UserPromptSubmit, PreToolUse, SubagentStart; snake_case payload with `session_id`, `cwd`, `hook_event_name`, `model`, `tool_name`, `tool_input`, `turn_id`; `permissionDecision` allow or deny, no ask; hosted web search is not hookable | source | https://learn.chatgpt.com/docs/hooks, read 2026-12-04, via a summary |
+| Copilot hooks: `.github/hooks/*.json` with `version: 1`; camelCase events and fields (`sessionId`, `toolName`, `toolArgs`); `permissionDecision`, `modifiedArgs`; cloud agent treats ask as deny | source | https://docs.github.com/en/copilot/reference/hooks-reference, read 2026-12-04, via a summary |
+| VS Code agent hooks: PascalCase event aliases with snake_case fields | source | https://code.visualstudio.com/docs/agent-customization/hooks, read 2026-12-04, via a summary |
+| Antigravity hooks: `.agents/hooks.json`; events SessionStart, PreToolUse, PreInvocation, PostToolUse, Stop; camelCase input with `conversationId`, `modelName`, `toolCall`; output `decision`, `reason`, `overwrite` | source | https://antigravity.google/docs/hooks, read 2026-12-04, via a summary |
+| OpenCode server plugins: `ctx.<domain>.hook(name, cb)`; tool `execute.before`; permission `evaluate` with writable `effect` and `message`; model, agent and session on hook payloads | source | https://opencode.ai/docs/build/plugins/server, read 2026-12-04, via a summary |
+| OpenCode agents and built-in subagents (`general`, `explore`) | source | https://opencode.ai/docs/agents/, read 2026-12-04, via a summary |
+| Hook is harness-agnostic: neutral core with per-harness adapters; built from docs without recorded payloads | user decision | 2026-12-04 |

@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { decide, classOf, modelFromTranscript, logDecision } from "../scripts/lib/hook.mjs";
+import { decide, classOf, logDecision } from "../scripts/lib/hook.mjs";
+import { parse, render, modelFromTranscript } from "../scripts/lib/harness/claude-code.mjs";
 
 const SK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(SK, p), "utf8"));
@@ -18,10 +19,11 @@ const env = { CLAUDE_PROJECT_DIR: PROJECT };
 const fresh = () => ({ model: null, reads: 0, inline: false });
 
 // Run the policy with a lead model and optional state overrides.
-const run = (input, { lead = "claude-opus-5-5", state = fresh(), e = env } = {}) => ({
-  out: decide({ ...base, input, env: e, state, leadModel: lead }),
-  state,
-});
+// Claude input -> canonical event -> verdict -> Claude hook output.
+const run = (input, { lead = "claude-opus-5-5", state = fresh(), e = env } = {}) => {
+  const ev = { ...parse(input, e), leadModel: lead };
+  return { out: render(decide({ ...base, ev, env: e, state }), ev, input), state };
+};
 const agent = (tool_input, opts) => run({ hook_event_name: "PreToolUse", tool_name: "Agent", tool_input }, opts);
 const tool = (tool_name, tool_input = {}, extra = {}, opts) => run({ hook_event_name: "PreToolUse", tool_name, tool_input, ...extra }, opts);
 const hso = (r) => r.out?.hookSpecificOutput;
@@ -148,10 +150,11 @@ test("Edit asks, but WebSearch and WebFetch stay hard denies", () => {
 test("logDecision writes metadata only, never the prompt or tool input", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mr-log-"));
   const input = { hook_event_name: "PreToolUse", session_id: "sl", tool_name: "Agent", tool_input: { subagent_type: "scout", prompt: "SECRET" } };
-  logDecision({ MODEL_ROUTER_STATE_DIR: dir }, input, run(input).out, "claude-opus-5-5");
+  const ev = { ...parse(input, env), leadModel: "claude-opus-5-5" };
+  logDecision({ MODEL_ROUTER_STATE_DIR: dir }, ev, decide({ ...base, ev, env, state: fresh() }));
   const raw = fs.readFileSync(path.join(dir, "decisions.jsonl"), "utf8");
   const rec = JSON.parse(raw.trim());
-  assert.deepEqual([rec.tool, rec.route, rec.decision, rec.lead], ["Agent", "scout", "allow", "claude-opus-5-5"]);
+  assert.deepEqual([rec.tool, rec.route, rec.decision, rec.lead], ["agent", "scout", "allow", "claude-opus-5-5"]);
   assert.ok(!raw.includes("SECRET"));
 });
 

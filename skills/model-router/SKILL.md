@@ -9,7 +9,7 @@ Route each delegated task to the cheapest model class that can do it, at the low
 
 You are the lead. You route, brief, verify and synthesize. The work runs on the route's model, not on the model the user picked for the session.
 
-Where the harness runs hooks, `scripts/hook.mjs` enforces routing by action, with `resolved.json`, `catalog.json` and `lead_policy` in `routes.json`. It finds your class from your model. When a lead tool's route has another class, it names the Agent call to make: it denies WebSearch, WebFetch and reads past a per-prompt budget, and asks the user to confirm Edit and Write. Routes: Edit and Write (implementer), WebSearch (web-researcher), WebFetch (web-extractor) and reads past a per-prompt budget (scout). It sets every route agent's `model` and `effort`, and blocks generic agents and forks. Follow its reasons. A prompt holding `#inline` lifts the lead limits for that turn.
+Where the harness runs hooks, `scripts/hook.mjs` enforces routing by action, with `resolved.json`, `catalog.json` and `lead_policy` in `routes.json`. A neutral core with one adapter per harness (Claude Code, Codex, Copilot, Antigravity, OpenCode) finds your class from your model. When a lead tool's route has another class, it names the call to make: it denies web search, web fetch and reads past a per-prompt budget, and asks the user to confirm edits (where the harness cannot ask, `lead_policy.ask_fallback` decides). It blocks generic agents and forks and, where the harness lets it, sets every route agent's `model` and `effort`. Follow its reasons. A prompt holding `#inline` lifts the lead limits for that turn. Section 4 of `references/harnesses.md` has the details.
 
 Without hooks, run this on each request:
 

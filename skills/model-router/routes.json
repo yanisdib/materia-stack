@@ -277,6 +277,7 @@
   },
   "lead_policy": {
     "unknown_lead_class": "flagship",
+    "ask_fallback": "allow",
     "generic_agents": [
       "general-purpose",
       "Explore",
@@ -285,22 +286,14 @@
       "fork"
     ],
     "tool_routes": {
-      "Edit": "implementer",
-      "Write": "implementer",
-      "NotebookEdit": "implementer",
-      "WebSearch": "web-researcher",
-      "WebFetch": "web-extractor"
+      "edit": "implementer",
+      "web_search": "web-researcher",
+      "web_fetch": "web-extractor"
     },
     "tool_decisions": {
-      "Edit": "ask",
-      "Write": "ask",
-      "NotebookEdit": "ask"
+      "edit": "ask"
     },
-    "read_tools": [
-      "Read",
-      "Grep",
-      "Glob"
-    ],
+    "read_tool": "read",
     "read_budget": 10,
     "read_budget_route": "scout",
     "inline_marker": "#inline"
