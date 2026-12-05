@@ -1,5 +1,5 @@
 {
-  "name": "materia-stack",
+  "name": "materia",
   "owner": {
     "name": "Yanis Dib"
   },
@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "materia-stack",
+      "name": "materia",
       "source": "./",
       "description": "Agent skillset for different domains."
     }

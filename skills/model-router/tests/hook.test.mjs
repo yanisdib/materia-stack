@@ -82,10 +82,10 @@ test("red-team is denied: it runs by dispatch", () => {
 });
 
 test("plugin-prefixed agent names are handled", () => {
-  const r = agent({ subagent_type: "materia-stack:reviewer", model: "opus" });
+  const r = agent({ subagent_type: "materia:reviewer", model: "opus" });
   assert.equal(upd(r).model, "sonnet");
   assert.equal(upd(r).effort, "high");
-  assert.equal(hso(agent({ subagent_type: "materia-stack:general-purpose" })).permissionDecision, "deny");
+  assert.equal(hso(agent({ subagent_type: "materia:general-purpose" })).permissionDecision, "deny");
 });
 
 test("agents outside the route set produce no output", () => {

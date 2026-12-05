@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="icon.png" alt="materia-stack icon" width="200">
+  <img src="icon.png" alt="materia icon" width="200">
 </p>
 
-# materia-stack
+# materia
 
 Agent skillset for different domains.
 
@@ -47,7 +47,7 @@ node skills/model-router/scripts/router.mjs generate
 With the `skills` CLI, for any supported agent:
 
 ```sh
-npx skills add yanisdib/materia-stack
+npx skills add yanisdib/materia
 ```
 
 `npx skills add` installs the skills only; the agents ship with the plugin.
@@ -55,14 +55,14 @@ npx skills add yanisdib/materia-stack
 As a Claude Code plugin:
 
 ```
-/plugin marketplace add yanisdib/materia-stack
-/plugin install materia-stack@materia-stack
+/plugin marketplace add yanisdib/materia
+/plugin install materia@materia
 ```
 
 As a Codex plugin:
 
 ```sh
-codex plugin marketplace add yanisdib/materia-stack
+codex plugin marketplace add yanisdib/materia
 ```
 
 Then install it from the Plugins directory.
@@ -70,13 +70,13 @@ Then install it from the Plugins directory.
 As a Copilot CLI plugin:
 
 ```sh
-copilot plugin install yanisdib/materia-stack
+copilot plugin install yanisdib/materia
 ```
 
 As an Antigravity plugin:
 
 ```sh
-agy plugin install https://github.com/yanisdib/materia-stack
+agy plugin install https://github.com/yanisdib/materia
 ```
 
 Each harness reads its own manifest (`.codex-plugin/`, `.github/plugin/`, `.antigravity-plugin/`) and enables the model-router hook. OpenCode has no manifest: wire it with `router.mjs generate`.

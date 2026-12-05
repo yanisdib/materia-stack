@@ -122,7 +122,7 @@ Codex also reads `.claude-plugin/marketplace.json`, so there is no separate mark
 
 ### Claude Code on Pro
 
-Agents in `agents/` cover the routes whose primary is on Claude Code. In the default profile that is scout, web-extractor, web-researcher, web-analyst, implementer, reviewer and architect. Red-team runs by dispatch. Invoke an agent with the Agent tool and `subagent_type` set to its name. Installed as a plugin, the type may carry the plugin prefix (for example `materia-stack:scout`); use the name `/agents` lists.
+Agents in `agents/` cover the routes whose primary is on Claude Code. In the default profile that is scout, web-extractor, web-researcher, web-analyst, implementer, reviewer and architect. Red-team runs by dispatch. Invoke an agent with the Agent tool and `subagent_type` set to its name. Installed as a plugin, the type may carry the plugin prefix (for example `materia:scout`); use the name `/agents` lists.
 
 - A per-invocation `model` (alias: haiku, sonnet, opus) or `effort` overrides the agent file. The lead passes both on every call, set from `resolved.json` or the escalation step. Claude Code does not clamp them, so the caps in `routes.json` are the lead's job and the doctor's.
 - Built-in agents (`general-purpose`, `Explore`, `Plan`) and forks inherit the session model. Routed work never goes through them.
